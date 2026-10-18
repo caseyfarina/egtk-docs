@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EGTK — VR &amp; Desktop Template</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>if(localStorage.getItem('theme')==='light')document.documentElement.setAttribute('data-theme','light');</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:#0D0F14; --surface:#171B24; --surf2:#1C2130;
+    --text1:#F0F2F8; --text2:#8B8FA8; --text3:#5E6280;
+    --rule:#21283C; --blue:#4F8EF7; --purple:#9B72F7;
+    --green:#34D399; --orange:#FB923C; --teal:#2DD4BF;
+    --red:#EF4444; --slate:#94A3C8; --yellow:#F59E0B; --pink:#F472B6;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text1); -webkit-font-smoothing:antialiased; }
+  .dot-grid { background-image:radial-gradient(circle,rgba(148,163,200,.065) 1px,transparent 1px); background-size:28px 28px; }
+
+  .topnav { position:sticky; top:0; z-index:100; background:rgba(13,15,20,.88); backdrop-filter:blur(12px); border-bottom:1px solid var(--rule); padding:0 80px; display:flex; align-items:center; gap:32px; height:52px; }
+  .topnav-logo { font-size:13px; font-weight:700; color:var(--text1); text-decoration:none; }
+  .topnav-logo span { color:var(--blue); }
+  .topnav-sep { width:1px; height:16px; background:var(--rule); }
+  .topnav a { font-size:12px; font-weight:500; color:var(--text3); text-decoration:none; transition:color .15s; }
+  .topnav a:hover { color:var(--text1); }
+  .topnav-back { margin-left:auto; font-size:12px; font-weight:500; color:var(--text3); text-decoration:none; }
+  .topnav-back:hover { color:var(--blue); }
+
+  .hero { padding:80px 80px 48px; max-width:1200px; margin:0 auto; }
+  .breadcrumb { font-size:12px; color:var(--text3); margin-bottom:20px; }
+  .breadcrumb a { color:var(--text3); text-decoration:none; }
+  .breadcrumb a:hover { color:var(--blue); }
+  .breadcrumb span { margin:0 8px; }
+  .hero-pill { display:inline-flex; align-items:center; font-size:10px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; padding:5px 12px; border-radius:20px; background:rgba(155,114,247,.1); color:var(--purple); margin-bottom:20px; }
+  .hero-title { font-size:52px; font-weight:700; letter-spacing:-.03em; line-height:1.1; color:var(--text1); margin-bottom:16px; }
+  .hero-desc { font-size:17px; color:var(--text2); line-height:1.7; max-width:640px; margin-bottom:32px; }
+  .outcome-row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:48px; }
+  .outcome-chip { display:flex; align-items:center; gap:6px; background:var(--surface); border:1px solid var(--rule); border-radius:8px; padding:6px 12px; font-size:12px; font-weight:500; color:var(--text2); }
+  .outcome-chip .dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+
+  .section { max-width:1200px; margin:0 auto; padding:0 80px 72px; }
+  .sec-label { font-size:10px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--text3); margin-bottom:12px; display:block; }
+  .sec-title { font-size:28px; font-weight:700; letter-spacing:-.02em; color:var(--text1); margin-bottom:10px; }
+  .sec-desc { font-size:15px; color:var(--text2); line-height:1.7; max-width:680px; margin-bottom:32px; }
+  hr.rule { border:none; border-top:1px solid var(--rule); max-width:1200px; margin:0 auto; }
+
+  .steps-list { list-style:none; display:flex; flex-direction:column; gap:12px; margin-bottom:32px; }
+  .step-item { display:flex; gap:16px; align-items:flex-start; background:var(--surface); border:1px solid var(--rule); border-radius:10px; padding:16px 20px; }
+  .step-badge { width:28px; height:28px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:var(--purple); background:rgba(155,114,247,.12); margin-top:1px; }
+  .step-title { font-size:14px; font-weight:600; color:var(--text1); margin-bottom:4px; }
+  .step-body { font-size:13px; color:var(--text2); line-height:1.6; }
+  .step-body code { font-family:'SF Mono','Fira Mono',monospace; font-size:12px; padding:1px 5px; border-radius:4px; background:rgba(255,255,255,.07); color:var(--text1); }
+  .step-body strong { color:var(--text1); font-weight:600; }
+
+  .field-table { width:100%; border-collapse:collapse; border:1px solid var(--rule); border-radius:10px; overflow:hidden; margin-bottom:24px; }
+  .field-table th { font-size:9px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--text3); padding:9px 16px; text-align:left; background:rgba(255,255,255,.03); border-bottom:1px solid var(--rule); }
+  .field-table td { padding:9px 16px; font-size:13px; border-bottom:1px solid rgba(33,40,60,.5); vertical-align:top; }
+  .field-table tr:last-child td { border-bottom:none; }
+  .field-table tr:nth-child(even) td { background:var(--surf2); }
+  .field-name { font-family:'SF Mono','Fira Mono',monospace; font-size:12px; color:var(--purple); font-weight:500; }
+  .field-default { font-family:'SF Mono','Fira Mono',monospace; font-size:11px; color:var(--text3); }
+  .field-desc { color:var(--text2); }
+  .field-desc code { font-family:'SF Mono','Fira Mono',monospace; font-size:12px; padding:1px 5px; border-radius:4px; background:rgba(255,255,255,.07); color:var(--text1); }
+
+  .callout { border-radius:12px; padding:20px 24px; border:1px solid; display:flex; gap:16px; align-items:flex-start; margin-bottom:24px; }
+  .callout-icon { font-size:20px; flex-shrink:0; margin-top:1px; }
+  .callout-title { font-size:14px; font-weight:700; margin-bottom:5px; }
+  .callout-body { font-size:13px; color:var(--text2); line-height:1.7; }
+  .callout-body code { font-family:'SF Mono','Fira Mono',monospace; font-size:12px; padding:1px 5px; border-radius:4px; background:rgba(255,255,255,.07); color:var(--text1); }
+  .callout-body strong { color:var(--text1); font-weight:600; }
+
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:32px; }
+  @media(max-width:900px) { .two-col { grid-template-columns:1fr; } }
+
+  .recipe-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:32px; }
+  @media(max-width:900px) { .recipe-grid { grid-template-columns:1fr; } }
+  .recipe-card { background:var(--surface); border:1px solid var(--rule); border-radius:12px; overflow:hidden; }
+  .recipe-hdr { padding:14px 20px; border-bottom:1px solid var(--rule); }
+  .recipe-title { font-size:14px; font-weight:700; color:var(--text1); margin-bottom:2px; }
+  .recipe-sub { font-size:12px; color:var(--text3); }
+  .recipe-body { padding:14px 20px; }
+  .recipe-row { display:flex; gap:8px; align-items:baseline; padding:5px 0; border-bottom:1px solid rgba(33,40,60,.4); font-size:12px; }
+  .recipe-row:last-child { border-bottom:none; }
+  .recipe-key { color:var(--text3); min-width:140px; flex-shrink:0; }
+  .recipe-val { font-family:'SF Mono','Fira Mono',monospace; font-size:11px; color:var(--purple); }
+  .recipe-note { color:var(--text2); font-size:12px; }
+
+  .event-table { width:100%; border-collapse:collapse; border:1px solid var(--rule); border-radius:10px; overflow:hidden; margin-bottom:24px; }
+  .event-table th { font-size:9px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--text3); padding:9px 16px; text-align:left; background:rgba(255,255,255,.03); border-bottom:1px solid var(--rule); }
+  .event-table td { padding:9px 16px; font-size:13px; border-bottom:1px solid rgba(33,40,60,.5); vertical-align:top; }
+  .event-table tr:last-child td { border-bottom:none; }
+  .event-table tr:nth-child(even) td { background:var(--surf2); }
+  .event-name { font-family:'SF Mono','Fira Mono',monospace; font-size:12px; color:var(--purple); font-weight:500; }
+  .event-params { font-family:'SF Mono','Fira Mono',monospace; font-size:11px; color:var(--text3); }
+
+  .page-footer { border-top:1px solid var(--rule); padding:32px 80px; max-width:1200px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; font-size:13px; color:var(--text3); }
+  .page-footer a { color:var(--blue); text-decoration:none; }
+  .page-footer a:hover { text-decoration:underline; }
+
+  @media(max-width:768px) {
+    .topnav { padding:0 20px; gap:12px; }
+    .topnav-sep, .topnav a:not(.topnav-logo):not(.topnav-back) { display:none; }
+    .hero { padding:40px 20px 32px; }
+    .hero-title { font-size:36px; }
+    .section { padding:0 20px 48px; }
+    .field-table, .event-table { display:block; overflow-x:auto; }
+    .page-footer { padding:20px; flex-direction:column; gap:8px; text-align:center; }
+  }
+
+  [data-theme="light"] { --bg:#F4F6FA; --surface:#FFFFFF; --surf2:#EEF1F7; --text1:#0D0F14; --text2:#3E4461; --text3:#6B718F; --rule:#DDE1EF; }
+  [data-theme="light"] .topnav { background:rgba(244,246,250,.92); }
+
+  #theme-btn { position:fixed; bottom:20px; right:20px; z-index:300; background:var(--surface); border:1px solid var(--rule); border-radius:8px; padding:7px 11px; font-size:15px; line-height:1; cursor:pointer; color:var(--text2); box-shadow:0 2px 8px rgba(0,0,0,.15); transition:border-color .15s; }
+  #theme-btn:hover { border-color:var(--blue); }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="index.html" class="topnav-logo">EGTK<span>.</span></a>
+  <div class="topnav-sep"></div>
+  <a href="#start">Start</a>
+  <a href="#controls">Controls</a>
+  <a href="#components">Components</a>
+  <a href="#recipes">Recipes</a>
+  <a href="#ui">UI in VR</a>
+  <a href="#limits">Not in VR</a>
+  <a href="#reference">Reference</a>
+  <a href="index.html" class="topnav-back">← All Docs</a>
+</nav>
+
+<div class="hero">
+  <div class="breadcrumb"><a href="index.html">EGTK Docs</a><span>/</span>VR Template</div>
+  <div class="hero-pill">VR</div>
+  <h1 class="hero-title">The VR &amp; Desktop Template</h1>
+  <p class="hero-desc">One scene for everyone. Press Play with a headset connected and you're in VR. Press Play without one and you're a first-person player with mouse and keyboard. Wire your events once and they work for both.</p>
+  <div class="outcome-row">
+    <div class="outcome-chip"><div class="dot" style="background:var(--purple);box-shadow:0 0 6px var(--purple)"></div>VR and first-person from one scene</div>
+    <div class="outcome-chip"><div class="dot" style="background:var(--blue);box-shadow:0 0 6px var(--blue)"></div>Grab, place, click, teleport</div>
+    <div class="outcome-chip"><div class="dot" style="background:var(--green);box-shadow:0 0 6px var(--green)"></div>Controller buttons → events</div>
+    <div class="outcome-chip"><div class="dot" style="background:var(--orange);box-shadow:0 0 6px var(--orange)"></div>Dialogue and HUDs in the headset</div>
+  </div>
+</div>
+
+<hr class="rule">
+
+<div class="section" id="start" style="padding-top:60px">
+  <span class="sec-label">Getting started</span>
+  <h2 class="sec-title">Open the template scene</h2>
+  <p class="sec-desc">The scene is <code>Assets/EGTK_VR/Scenes/EGTK_VR_Template</code>. It's the first scene in Build Settings, and it opens with a short welcome dialogue, a table of objects to grab, a pedestal that opens a gate, a light switch and a hint zone. Pull it apart to see how each one is wired.</p>
+
+  <ul class="steps-list">
+    <li class="step-item">
+      <div class="step-badge">1</div>
+      <div>
+        <div class="step-title">Press Play</div>
+        <div class="step-body">The <strong>Players</strong> object picks a player for you. In the lab with a headset connected you get the <strong>VR player</strong>. At home without one you get the <strong>Desktop Player</strong>. You don't switch anything.</div>
+      </div>
+    </li>
+    <li class="step-item">
+      <div class="step-badge">2</div>
+      <div>
+        <div class="step-title">Build your level around them</div>
+        <div class="step-body">Add your rooms, objects and EGTK components as usual. Both players are tagged <strong>Player</strong>, so trigger zones and everything else that looks for the player finds whichever one is active.</div>
+      </div>
+    </li>
+    <li class="step-item">
+      <div class="step-badge">3</div>
+      <div>
+        <div class="step-title">Use the VR-ready components on this page</div>
+        <div class="step-body">For anything the player <strong>grabs, clicks or presses a button for</strong>, use the components below instead of the mouse-only ones. They fire the same events in VR and on desktop.</div>
+      </div>
+    </li>
+  </ul>
+
+  <div class="callout" style="background:rgba(155,114,247,.05);border-color:rgba(155,114,247,.2)">
+    <div class="callout-icon">🥽</div>
+    <div>
+      <div class="callout-title" style="color:var(--purple)">Keep both players in the scene</div>
+      <div class="callout-body">Don't delete either one. Only one is switched on while the game runs, so there is never more than one Player. To test a specific mode on purpose, select <strong>Players</strong> and set <strong>Mode</strong> to <strong>Force VR</strong> or <strong>Force Desktop</strong>. Set it back to <strong>Auto</strong> before you hand the project in.</div>
+    </div>
+  </div>
+</div>
+
+<hr class="rule">
+
+<div class="section" id="controls" style="padding-top:60px">
+  <span class="sec-label">Playing</span>
+  <h2 class="sec-title">Controls</h2>
+  <p class="sec-desc">The same action has a VR way and a desktop way. These are the template's defaults.</p>
+
+  <table class="event-table" style="margin-bottom:32px">
+    <thead><tr><th>Action</th><th>VR controllers</th><th>Desktop</th></tr></thead>
+    <tbody>
+      <tr><td><span class="event-name">Move</span></td><td class="field-desc">Left thumbstick</td><td class="field-desc">W A S D</td></tr>
+      <tr><td><span class="event-name">Turn / look</span></td><td class="field-desc">Right thumbstick left or right (snap turn), or turn your head</td><td class="field-desc">Mouse</td></tr>
+      <tr><td><span class="event-name">Teleport</span></td><td class="field-desc">Push the right thumbstick forward, aim the arc, let go</td><td class="field-desc">Hold right-click, aim the arc, let go</td></tr>
+      <tr><td><span class="event-name">Jump</span></td><td class="field-desc">A</td><td class="field-desc">Space</td></tr>
+      <tr><td><span class="event-name">Grab / drop</span></td><td class="field-desc">Grip (hold to carry)</td><td class="field-desc">Left-click to pick up, left-click again to drop</td></tr>
+      <tr><td><span class="event-name">Throw</span></td><td class="field-desc">Let go while swinging</td><td class="field-desc">Right-click while holding</td></tr>
+      <tr><td><span class="event-name">Click a button or object</span></td><td class="field-desc">Point the ray and pull the trigger</td><td class="field-desc">Aim the dot and left-click</td></tr>
+      <tr><td><span class="event-name">Interact (walk-up zones)</span></td><td class="field-desc">X or B</td><td class="field-desc">E</td></tr>
+      <tr><td><span class="event-name">Next dialogue line</span></td><td class="field-desc">Trigger, X or B</td><td class="field-desc">Left-click or any key</td></tr>
+      <tr><td><span class="event-name">Press a UI button</span></td><td class="field-desc">Point the ray and pull the trigger</td><td class="field-desc">Left-click</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout" style="background:rgba(251,146,60,.05);border-color:rgba(251,146,60,.2)">
+    <div class="callout-icon">⚠️</div>
+    <div>
+      <div class="callout-title" style="color:var(--orange)">A is Jump in VR</div>
+      <div class="callout-body">The VR template uses A to jump, so the Interact buttons are <strong>X and B</strong>. If you wire something to A in the controller hub, it happens when the player jumps.</div>
+    </div>
+  </div>
+</div>
+
+<hr class="rule">
+
+<div class="section" id="components" style="padding-top:60px">
+  <span class="sec-label">What to use</span>
+  <h2 class="sec-title">The VR-ready components</h2>
+  <p class="sec-desc">These live in <code>Assets/EGTK_VR</code> in this project. They're not part of the EGTK package. The first four are the ones you'll add yourself. The rest are already set up in the template.</p>
+
+  <table class="event-table" style="margin-bottom:32px">
+    <thead><tr><th>Component</th><th>Use it for</th><th>Instead of</th></tr></thead>
+    <tbody>
+      <tr><td><span class="event-name">InputXRTriggerZone</span></td><td class="field-desc">Something happens when the player <strong>sets an object down</strong> inside a zone. Put the key on the pedestal, return the book to the shelf.</td><td class="field-desc">InputTriggerZone, for carried objects</td></tr>
+      <tr><td><span class="event-name">InputXRInteraction</span></td><td class="field-desc">Things the player <strong>points at and clicks</strong>: buttons, switches, levers, characters.</td><td class="field-desc">InputFPMouseInteraction, InputInteractionZone (Mouse mode)</td></tr>
+      <tr><td><span class="event-name">InputControllerHub</span></td><td class="field-desc">A <strong>controller button</strong> does something anywhere in the scene: Y opens a map, the trigger fires.</td><td class="field-desc">InputKeyPress</td></tr>
+      <tr><td><span class="event-name">InputInteractionZone</span> + <strong>EGTK_VR_Interact</strong></td><td class="field-desc">Walk up and press <strong>Interact</strong>. The normal EGTK component in Proximity mode, given the Interact action that includes the VR buttons.</td><td class="field-desc">—</td></tr>
+      <tr><td><span class="event-name">PlayerModeSwitcher</span></td><td class="field-desc">On <strong>Players</strong>. Picks the VR or desktop player when Play starts.</td><td class="field-desc">—</td></tr>
+      <tr><td><span class="event-name">DesktopGrabInteractor</span></td><td class="field-desc">On the desktop camera. Grabbing and clicking for desktop players.</td><td class="field-desc">—</td></tr>
+      <tr><td><span class="event-name">DesktopTeleporter</span></td><td class="field-desc">On the desktop camera. Hold-right-click teleporting.</td><td class="field-desc">—</td></tr>
+      <tr><td><span class="event-name">VRCanvasAdapter</span></td><td class="field-desc">On <strong>VR UI</strong>. Makes on-screen UI visible in the headset.</td><td class="field-desc">—</td></tr>
+      <tr><td><span class="event-name">VRCanvasPlacement</span></td><td class="field-desc">Optional, on a Canvas. Changes how that canvas shows in VR.</td><td class="field-desc">—</td></tr>
+      <tr><td><span class="event-name">VRDialogueInput</span></td><td class="field-desc">On <strong>VR UI</strong>. Lets the trigger, X and B advance dialogue.</td><td class="field-desc">—</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout" style="background:rgba(79,142,247,.05);border-color:rgba(79,142,247,.2)">
+    <div class="callout-icon">💡</div>
+    <div>
+      <div class="callout-title" style="color:var(--blue)">There is no VR mode switch on any of these</div>
+      <div class="callout-body">Each component listens for the VR way and the desktop way at the same time. A student at home can't pull a trigger, and a student in a headset won't touch the keyboard, so the right one always fires. Wire your events once.</div>
+    </div>
+  </div>
+</div>
+
+<hr class="rule">
+
+<div class="section" id="recipes" style="padding-top:60px">
+  <span class="sec-label">Recipes</span>
+  <h2 class="sec-title">Common VR setups</h2>
+
+  <div class="recipe-grid">
+    <div class="recipe-card">
+      <div class="recipe-hdr">
+        <div class="recipe-title">Place an object to open a door</div>
+        <div class="recipe-sub">The gate puzzle in the template</div>
+      </div>
+      <div class="recipe-body">
+        <div class="recipe-row"><span class="recipe-key">Grabbable object</span><span class="recipe-note">duplicate one from VRTemplateAssets/Prefabs/Interactables (they already have XR Grab Interactable)</span></div>
+        <div class="recipe-row"><span class="recipe-key">Zone</span><span class="recipe-note">empty GameObject + Box Collider (Is Trigger)</span></div>
+        <div class="recipe-row"><span class="recipe-key">Component</span><span class="recipe-note">InputXRTriggerZone</span></div>
+        <div class="recipe-row"><span class="recipe-key">On Object Placed →</span><span class="recipe-note">ActionAnimateTransform.Play()</span></div>
+        <div class="recipe-row"><span class="recipe-key">On Object Removed →</span><span class="recipe-note">ActionAnimateTransform.PlayReverse()</span></div>
+      </div>
+    </div>
+    <div class="recipe-card">
+      <div class="recipe-hdr">
+        <div class="recipe-title">A button that does something</div>
+        <div class="recipe-sub">The light switch in the template</div>
+      </div>
+      <div class="recipe-body">
+        <div class="recipe-row"><span class="recipe-key">Button</span><span class="recipe-note">any object with a Collider</span></div>
+        <div class="recipe-row"><span class="recipe-key">Component</span><span class="recipe-note">InputXRInteraction</span></div>
+        <div class="recipe-row"><span class="recipe-key">On Click →</span><span class="recipe-note">ActionToggle.Toggle()</span></div>
+      </div>
+    </div>
+    <div class="recipe-card">
+      <div class="recipe-hdr">
+        <div class="recipe-title">Walk up and talk</div>
+        <div class="recipe-sub">Press Interact near a character</div>
+      </div>
+      <div class="recipe-body">
+        <div class="recipe-row"><span class="recipe-key">Zone</span><span class="recipe-note">Collider (Is Trigger) around the character</span></div>
+        <div class="recipe-row"><span class="recipe-key">Component</span><span class="recipe-note">InputInteractionZone, Proximity</span></div>
+        <div class="recipe-row"><span class="recipe-key">Interact Action</span><span class="recipe-val">EGTK_VR_Interact › Interact</span></div>
+        <div class="recipe-row"><span class="recipe-key">On Interact →</span><span class="recipe-note">ActionDialogueSequence.StartDialogue()</span></div>
+      </div>
+    </div>
+    <div class="recipe-card">
+      <div class="recipe-hdr">
+        <div class="recipe-title">A button that works anywhere</div>
+        <div class="recipe-sub">Y (T at home) replays the instructions</div>
+      </div>
+      <div class="recipe-body">
+        <div class="recipe-row"><span class="recipe-key">Object</span><span class="recipe-note">any empty GameObject</span></div>
+        <div class="recipe-row"><span class="recipe-key">Component</span><span class="recipe-note">InputControllerHub, add a row</span></div>
+        <div class="recipe-row"><span class="recipe-key">Button</span><span class="recipe-val">Y Button</span></div>
+        <div class="recipe-row"><span class="recipe-key">On Pressed →</span><span class="recipe-note">ActionDialogueSequence.StartDialogue()</span></div>
+      </div>
+    </div>
+    <div class="recipe-card">
+      <div class="recipe-hdr">
+        <div class="recipe-title">A teleport spot</div>
+        <div class="recipe-sub">Snap the player to a spot, facing a direction</div>
+      </div>
+      <div class="recipe-body">
+        <div class="recipe-row"><span class="recipe-key">Prefab</span><span class="recipe-note">VRTemplateAssets/Prefabs/Teleport/Teleport Anchor</span></div>
+        <div class="recipe-row"><span class="recipe-key">Facing</span><span class="recipe-note">rotate the anchor; players arrive facing its arrow</span></div>
+        <div class="recipe-row"><span class="recipe-key">Works for</span><span class="recipe-note">both players, no extra setup</span></div>
+      </div>
+    </div>
+    <div class="recipe-card">
+      <div class="recipe-hdr">
+        <div class="recipe-title">Readable dialogue</div>
+        <div class="recipe-sub">A dark backing behind the text</div>
+      </div>
+      <div class="recipe-body">
+        <div class="recipe-row"><span class="recipe-key">Background Image</span><span class="recipe-val">DialogueBacking</span></div>
+        <div class="recipe-row"><span class="recipe-key">Background Position</span><span class="recipe-val">0, -300</span></div>
+        <div class="recipe-row"><span class="recipe-key">Background Size</span><span class="recipe-val">1300, 260</span></div>
+        <div class="recipe-row"><span class="recipe-key">Found in</span><span class="recipe-note">Assets/EGTK_VR/Sprites. Swap in your own sprite any time.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout" style="background:rgba(52,211,153,.05);border-color:rgba(52,211,153,.2)">
+    <div class="callout-icon">🧭</div>
+    <div>
+      <div class="callout-title" style="color:var(--green)">Where can the player teleport?</div>
+      <div class="callout-body">Only onto <strong>Teleportation Area</strong> and <strong>Teleportation Anchor</strong> objects. The template's floor is a Teleportation Area. Anything else turns the arc red, in VR and on desktop alike. To make new floor teleportable, add a <strong>Teleportation Area</strong> component to it.</div>
+    </div>
+  </div>
+</div>
+
+<hr class="rule">
+
+<div class="section" id="ui" style="padding-top:60px">
+  <span class="sec-label">On-screen UI</span>
+  <h2 class="sec-title">Dialogue and HUDs in the headset</h2>
+  <p class="sec-desc">A headset can't show normal on-screen UI. <code>VRCanvasAdapter</code> fixes that for you. In VR it turns every screen canvas into a panel floating in front of the player: dialogue, display text and images, health, score, timer, inventory, the store, and any canvas you build yourself. Nothing to set up. It does nothing on desktop.</p>
+
+  <div class="two-col">
+    <div style="background:var(--surface);border:1px solid var(--rule);border-radius:12px;overflow:hidden">
+      <div style="padding:16px 20px;border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:12px">
+        <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:6px;background:rgba(155,114,247,.1);color:var(--purple)">How it looks</div>
+        <div style="font-size:15px;font-weight:700;color:var(--text1)">A panel that follows your view</div>
+      </div>
+      <div style="padding:16px 20px;font-size:13px;color:var(--text2);line-height:1.7">
+        The panel floats 1.6 m away and stays put while you glance around. Turn more than 30° and it catches up. It's drawn on top of everything, so it never disappears into a wall. Full-screen fades are locked to your eyes instead, so they still cover the whole view.
+      </div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--rule);border-radius:12px;overflow:hidden">
+      <div style="padding:16px 20px;border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:12px">
+        <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:6px;background:rgba(155,114,247,.1);color:var(--purple)">Buttons</div>
+        <div style="font-size:15px;font-weight:700;color:var(--text1)">Point and pull the trigger</div>
+      </div>
+      <div style="padding:16px 20px;font-size:13px;color:var(--text2);line-height:1.7">
+        Dialogue choices and store buttons are pressed with the controller ray. Text, backgrounds and icons on a panel let the ray pass straight through, so a dialogue box never stops you grabbing what's behind it.
+      </div>
+    </div>
+  </div>
+
+  <ul class="steps-list">
+    <li class="step-item">
+      <div class="step-badge">✓</div>
+      <div>
+        <div class="step-title">Check your VR layout without a headset</div>
+        <div class="step-body">Select <strong>VR UI</strong> and tick <strong>Preview In Desktop Mode</strong>. Your UI shows as floating panels in first person. Untick it when you're done.</div>
+      </div>
+    </li>
+    <li class="step-item">
+      <div class="step-badge">✓</div>
+      <div>
+        <div class="step-title">Change how one canvas appears</div>
+        <div class="step-body">Add <code>VRCanvasPlacement</code> to the Canvas. <strong>Follow View</strong> is the floating panel. <strong>Lock To View</strong> fixes it to the eyes, which is only for fades and flashes. <strong>Leave As Is</strong> makes VRCanvasAdapter ignore it. <strong>Panel Width</strong> overrides the size in meters.</div>
+      </div>
+    </li>
+    <li class="step-item">
+      <div class="step-badge">✓</div>
+      <div>
+        <div class="step-title">Building a world-space sign or screen?</div>
+        <div class="step-body">Set your Canvas to <strong>World Space</strong> and place it in the level. VRCanvasAdapter leaves world-space canvases alone.</div>
+      </div>
+    </li>
+  </ul>
+
+  <div class="callout" style="background:rgba(239,68,68,.05);border-color:rgba(239,68,68,.2)">
+    <div class="callout-icon">⚠️</div>
+    <div>
+      <div class="callout-title" style="color:var(--red)">Leave the "VR HUD" layer alone</div>
+      <div class="callout-body">Layer 31 is named <strong>VR HUD</strong>. It's how panels are drawn on top of the world. Don't rename it or put your own objects on it.</div>
+    </div>
+  </div>
+</div>
+
+<hr class="rule">
+
+<div class="section" id="hub" style="padding-top:60px">
+  <span class="sec-label">Controller buttons</span>
+  <h2 class="sec-title">InputControllerHub</h2>
+  <p class="sec-desc">Add a row, pick the VR button from the dropdown, and wire <strong>On Pressed</strong> and <strong>On Released</strong>. Each row gets a desktop key automatically and is labelled with both, like <strong>Y button ⇄ T</strong>. To change the key, press <strong>+</strong> then <strong>Listen</strong>, the same as Input Key Press.</p>
+
+  <table class="event-table" style="margin-bottom:24px">
+    <thead><tr><th>VR button</th><th>Desktop key</th><th>Already does in VR</th></tr></thead>
+    <tbody>
+      <tr><td><span class="event-name">Right Trigger</span></td><td class="event-params">F</td><td class="field-desc">Presses UI buttons and clicks InputXRInteraction objects</td></tr>
+      <tr><td><span class="event-name">Right Grip</span></td><td class="event-params">Left click</td><td class="field-desc">Grabs</td></tr>
+      <tr><td><span class="event-name">A Button</span></td><td class="event-params">Space</td><td class="field-desc">Jumps</td></tr>
+      <tr><td><span class="event-name">B Button</span></td><td class="event-params">E</td><td class="field-desc">Interact, next dialogue line</td></tr>
+      <tr><td><span class="event-name">Right Stick Click</span></td><td class="event-params">V</td><td class="field-desc">—</td></tr>
+      <tr><td><span class="event-name">Left Trigger</span></td><td class="event-params">G</td><td class="field-desc">Presses UI buttons and clicks InputXRInteraction objects</td></tr>
+      <tr><td><span class="event-name">Left Grip</span></td><td class="event-params">Middle click</td><td class="field-desc">Grabs</td></tr>
+      <tr><td><span class="event-name">X Button</span></td><td class="event-params">Q</td><td class="field-desc">Interact, next dialogue line</td></tr>
+      <tr><td><span class="event-name">Y Button</span></td><td class="event-params">T</td><td class="field-desc">— (free)</td></tr>
+      <tr><td><span class="event-name">Left Stick Click</span></td><td class="event-params">Z</td><td class="field-desc">—</td></tr>
+      <tr><td><span class="event-name">Menu</span></td><td class="event-params">Tab</td><td class="field-desc">— (left controller only; the right one is reserved by the headset)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout" style="background:rgba(79,142,247,.05);border-color:rgba(79,142,247,.2)">
+    <div class="callout-icon">💡</div>
+    <div>
+      <div class="callout-title" style="color:var(--blue)">Your events add to what a button already does</div>
+      <div class="callout-body">They don't replace it. Wiring something to the Right Grip still grabs as well. For "press a button to do X", <strong>Y</strong> is the one with nothing else on it.</div>
+    </div>
+  </div>
+</div>
+
+<hr class="rule">
+
+<div class="section" id="limits" style="padding-top:60px">
+  <span class="sec-label">Compatibility</span>
+  <h2 class="sec-title">What doesn't work in VR</h2>
+  <p class="sec-desc">Most of EGTK works unchanged: managers, timers, flags, audio, animation, spawning, puzzles, trigger zones the player walks into. These are the exceptions.</p>
+
+  <table class="event-table" style="margin-bottom:32px">
+    <thead><tr><th>Component</th><th>VR</th><th>Use instead</th></tr></thead>
+    <tbody>
+      <tr><td><span class="event-name">InputFPMouseInteraction</span></td><td class="event-params">❌</td><td class="field-desc">InputXRInteraction. Same events.</td></tr>
+      <tr><td><span class="event-name">InputMouseInteraction</span></td><td class="event-params">❌</td><td class="field-desc">InputXRInteraction</td></tr>
+      <tr><td><span class="event-name">InputInteractionZone (Mouse mode)</span></td><td class="event-params">❌</td><td class="field-desc">InputXRInteraction. Proximity mode works: give it the <strong>EGTK_VR_Interact</strong> action.</td></tr>
+      <tr><td><span class="event-name">InputClickDrag, InputClickRotate</span></td><td class="event-params">❌</td><td class="field-desc">Make the object grabbable (XR Grab Interactable) and let players pick it up.</td></tr>
+      <tr><td><span class="event-name">InputKeyPress</span></td><td class="event-params">⚠️</td><td class="field-desc">Keys only. Use InputControllerHub so VR players get a button too.</td></tr>
+      <tr><td><span class="event-name">InputTriggerZone</span></td><td class="event-params">✅ / ⚠️</td><td class="field-desc">Fine for the player walking in. For objects the player carries in, use InputXRTriggerZone: it waits until they let go, and finds colliders on child objects.</td></tr>
+      <tr><td><span class="event-name">CharacterControllerFP / CC</span></td><td class="event-params">❌</td><td class="field-desc">Already on the Desktop Player. The VR player moves with its own controls.</td></tr>
+      <tr><td><span class="event-name">GameCameraManager, Cinemachine</span></td><td class="event-params">❌</td><td class="field-desc">Never put a Cinemachine Brain on the VR camera. The headset controls the camera.</td></tr>
+      <tr><td><span class="event-name">ActionTeleportToTransform, ActionRespawnPlayer, checkpoints</span></td><td class="event-params">❌</td><td class="field-desc">Not used in this template. Use Teleport Anchors for moving the player.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<hr class="rule">
+
+<div class="section" id="reference" style="padding-top:60px">
+  <span class="sec-label">Inspector reference</span>
+  <h2 class="sec-title">InputXRTriggerZone</h2>
+  <p class="sec-desc">Put it on a GameObject with a Collider set to <strong>Is Trigger</strong>.</p>
+
+  <table class="field-table">
+    <thead><tr><th>Field</th><th>Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><span class="field-name">Detect</span></td><td class="field-default">Any Grabbable</td><td class="field-desc">Any Grabbable reacts to every object with an XR Grab Interactable. Tag reacts only to objects with <strong>Object Tag</strong>.</td></tr>
+      <tr><td><span class="field-name">Object Tag</span></td><td class="field-default">Untagged</td><td class="field-desc">Used when Detect is Tag.</td></tr>
+      <tr><td><span class="field-name">Required Count</span></td><td class="field-default">1</td><td class="field-desc">How many objects must be placed before <strong>On All Placed</strong> fires.</td></tr>
+    </tbody>
+  </table>
+  <table class="event-table" style="margin-bottom:48px">
+    <thead><tr><th>Event</th><th>Parameters</th><th>When it fires</th></tr></thead>
+    <tbody>
+      <tr><td><span class="event-name">On Object Enter</span></td><td class="event-params">—</td><td class="field-desc">An object comes into the zone, held or not.</td></tr>
+      <tr><td><span class="event-name">On Object Placed</span></td><td class="event-params">—</td><td class="field-desc">An object is in the zone and the player has let go of it.</td></tr>
+      <tr><td><span class="event-name">On Object Removed</span></td><td class="event-params">—</td><td class="field-desc">A placed object is picked up again or leaves.</td></tr>
+      <tr><td><span class="event-name">On Object Exit</span></td><td class="event-params">—</td><td class="field-desc">An object leaves the zone.</td></tr>
+      <tr><td><span class="event-name">On All Placed</span></td><td class="event-params">—</td><td class="field-desc">The number placed reaches Required Count.</td></tr>
+      <tr><td><span class="event-name">On No Longer All Placed</span></td><td class="event-params">—</td><td class="field-desc">It drops back below Required Count.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec-title">InputXRInteraction</h2>
+  <p class="sec-desc">Needs a Collider on the object or a child. In VR: point and pull the trigger. Grip, a hand-tracking pinch, or poking it with a finger also count. On desktop: aim and left-click, from up to 20 m away.</p>
+  <table class="field-table">
+    <thead><tr><th>Field</th><th>Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><span class="field-name">Scale On Hover</span></td><td class="field-default">true</td><td class="field-desc">Grows slightly while pointed at, so players can tell it's clickable.</td></tr>
+      <tr><td><span class="field-name">Hover Scale</span></td><td class="field-default">1.08</td><td class="field-desc">How much it grows.</td></tr>
+      <tr><td><span class="field-name">Hover Material</span></td><td class="field-default">empty</td><td class="field-desc">Optional material to show while pointed at.</td></tr>
+    </tbody>
+  </table>
+  <table class="event-table" style="margin-bottom:48px">
+    <thead><tr><th>Event</th><th>Parameters</th><th>When it fires</th></tr></thead>
+    <tbody>
+      <tr><td><span class="event-name">On Click</span></td><td class="event-params">—</td><td class="field-desc">Pressed and released while still pointing at it.</td></tr>
+      <tr><td><span class="event-name">On Pressed</span></td><td class="event-params">—</td><td class="field-desc">The moment it's pressed.</td></tr>
+      <tr><td><span class="event-name">On Released</span></td><td class="event-params">—</td><td class="field-desc">Let go after pressing, wherever the player is pointing.</td></tr>
+      <tr><td><span class="event-name">On Hover Enter / On Hover Exit</span></td><td class="event-params">—</td><td class="field-desc">Starts or stops being pointed at.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec-title">PlayerModeSwitcher</h2>
+  <table class="field-table" style="margin-bottom:48px">
+    <thead><tr><th>Field / Event</th><th>Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><span class="field-name">Mode</span></td><td class="field-default">Auto</td><td class="field-desc">Auto uses VR when a headset is running at Play, desktop otherwise. Force VR and Force Desktop are for testing.</td></tr>
+      <tr><td><span class="field-name">VR Player / Desktop Player</span></td><td class="field-default">set</td><td class="field-desc">The two players. Already filled in.</td></tr>
+      <tr><td><span class="field-name">On VR Mode Started</span></td><td class="field-default">event</td><td class="field-desc">Fires once at the start when the VR player was chosen. Good for VR-only hints.</td></tr>
+      <tr><td><span class="field-name">On Desktop Mode Started</span></td><td class="field-default">event</td><td class="field-desc">Fires once at the start when the desktop player was chosen.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec-title">Desktop player settings</h2>
+  <table class="field-table" style="margin-bottom:48px">
+    <thead><tr><th>Field</th><th>Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><span class="field-name">Reach Distance</span></td><td class="field-default">3</td><td class="field-desc">DesktopGrabInteractor. How far away an object can be picked up, in meters.</td></tr>
+      <tr><td><span class="field-name">Click Distance</span></td><td class="field-default">20</td><td class="field-desc">DesktopGrabInteractor. How far away an InputXRInteraction object can be clicked.</td></tr>
+      <tr><td><span class="field-name">Hold Distance</span></td><td class="field-default">1</td><td class="field-desc">DesktopGrabInteractor. How far in front of the camera a held object floats.</td></tr>
+      <tr><td><span class="field-name">Throw Speed</span></td><td class="field-default">8</td><td class="field-desc">DesktopGrabInteractor. Speed of a right-click throw.</td></tr>
+      <tr><td><span class="field-name">Arc Velocity</span></td><td class="field-default">10</td><td class="field-desc">DesktopTeleporter. Higher reaches farther. VR controllers use 10 too.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec-title">VRCanvasAdapter</h2>
+  <table class="field-table">
+    <thead><tr><th>Field</th><th>Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><span class="field-name">Distance</span></td><td class="field-default">1.6</td><td class="field-desc">How far in front of the player UI floats, in meters.</td></tr>
+      <tr><td><span class="field-name">Panel Width</span></td><td class="field-default">2</td><td class="field-desc">Width of a full-screen canvas, in meters.</td></tr>
+      <tr><td><span class="field-name">Height Offset</span></td><td class="field-default">-0.1</td><td class="field-desc">Panel center relative to eye level. Slightly below is most comfortable.</td></tr>
+      <tr><td><span class="field-name">Follow Angle</span></td><td class="field-default">30</td><td class="field-desc">How far the player can turn before the UI catches up, in degrees.</td></tr>
+      <tr><td><span class="field-name">Follow Distance</span></td><td class="field-default">0.5</td><td class="field-desc">How far the player can move before the UI catches up, in meters.</td></tr>
+      <tr><td><span class="field-name">Follow Speed</span></td><td class="field-default">4</td><td class="field-desc">How quickly it catches up.</td></tr>
+      <tr><td><span class="field-name">Draw On Top</span></td><td class="field-default">true</td><td class="field-desc">Draws UI over the world so walls never hide it.</td></tr>
+      <tr><td><span class="field-name">Preview In Desktop Mode</span></td><td class="field-default">false</td><td class="field-desc">Shows the VR version of the UI in first person, for checking layouts.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<footer class="page-footer">
+  <span>EGTK Documentation</span>
+  <span><a href="index.html">← Back to all docs</a></span>
+</footer>
+
+<button id="theme-btn" title="Toggle light/dark">☀️</button>
+<script>
+  const btn = document.getElementById('theme-btn');
+  const html = document.documentElement;
+  btn.addEventListener('click', () => {
+    const isLight = html.getAttribute('data-theme') === 'light';
+    if (isLight) { html.removeAttribute('data-theme'); localStorage.removeItem('theme'); btn.textContent = '☀️'; }
+    else { html.setAttribute('data-theme', 'light'); localStorage.setItem('theme', 'light'); btn.textContent = '🌙'; }
+  });
+  if (html.getAttribute('data-theme') === 'light') btn.textContent = '🌙';
+</script>
+</body>
+</html>

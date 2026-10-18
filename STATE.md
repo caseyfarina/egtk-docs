@@ -2,7 +2,7 @@
 project: egtk-docs
 category: docs
 status: active
-updated: 2026-10-13
+updated: 2026-10-18
 ---
 
 ## Now
@@ -17,6 +17,14 @@ drift before.
 
 The site is hand-authored — there is no pipeline from code to these pages, so nothing
 updates itself.
+
+**`vr.html` documents the VR & Desktop template project, not the package.** Its components
+(`InputXRTriggerZone`, `InputXRInteraction`, `InputControllerHub`, `PlayerModeSwitcher`, the
+`Desktop*` and `VRCanvas*` scripts) live in `Assets/EGTK_VR` of the `VR_EGTK` project and are
+deliberately **not** in `components.js`, so the catalog still equals the package. If EGTK_VR
+is ever merged into the package, move them into the catalog then. Audit `vr.html` against
+`VR_EGTK/Assets/EGTK_VR/Scripts`, and its VR controls against the template's
+`XRI Default Input Actions` (A is Jump there, which is why Interact is X/B).
 
 ## How the 2026-10-13 audit was done (repeat it after toolkit changes)
 
