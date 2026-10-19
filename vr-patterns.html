@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EGTK — VR Design Patterns</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>if(localStorage.getItem('theme')==='light')document.documentElement.setAttribute('data-theme','light');</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:#0D0F14; --surface:#171B24; --surf2:#1C2130;
+    --text1:#F0F2F8; --text2:#8B8FA8; --text3:#5E6280;
+    --rule:#21283C; --blue:#4F8EF7; --purple:#9B72F7;
+    --green:#34D399; --orange:#FB923C; --teal:#2DD4BF;
+    --red:#EF4444; --slate:#94A3C8; --yellow:#F59E0B; --pink:#F472B6;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text1); -webkit-font-smoothing:antialiased; }
+  code { font-family:'SF Mono','Fira Mono',monospace; font-size:12px; padding:1px 5px; border-radius:4px; background:rgba(255,255,255,.07); color:var(--text1); }
+  .dot-grid { background-image:radial-gradient(circle,rgba(148,163,200,.065) 1px,transparent 1px); background-size:28px 28px; }
+
+  .topnav { position:sticky; top:0; z-index:100; background:rgba(13,15,20,.88); backdrop-filter:blur(12px); border-bottom:1px solid var(--rule); padding:0 80px; display:flex; align-items:center; gap:32px; height:52px; }
+  .topnav-logo { font-size:13px; font-weight:700; color:var(--text1); text-decoration:none; }
+  .topnav-logo span { color:var(--blue); }
+  .topnav-sep { width:1px; height:16px; background:var(--rule); }
+  .topnav a { font-size:12px; font-weight:500; color:var(--text3); text-decoration:none; transition:color .15s; }
+  .topnav a:hover { color:var(--text1); }
+  .topnav-back { margin-left:auto; font-size:12px; font-weight:500; color:var(--text3); text-decoration:none; }
+  .topnav-back:hover { color:var(--blue); }
+
+  .hero { padding:80px 80px 48px; max-width:1200px; margin:0 auto; }
+  .breadcrumb { font-size:12px; color:var(--text3); margin-bottom:20px; }
+  .breadcrumb a { color:var(--text3); text-decoration:none; }
+  .breadcrumb a:hover { color:var(--blue); }
+  .breadcrumb span { margin:0 8px; }
+  .hero-pill { display:inline-flex; align-items:center; font-size:10px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; padding:5px 12px; border-radius:20px; background:rgba(155,114,247,.1); color:var(--purple); margin-bottom:20px; }
+  .hero-title { font-size:52px; font-weight:700; letter-spacing:-.03em; line-height:1.1; color:var(--text1); margin-bottom:16px; }
+  .hero-desc { font-size:17px; color:var(--text2); line-height:1.7; max-width:680px; margin-bottom:32px; }
+
+  .section { max-width:1200px; margin:0 auto; padding:0 80px 72px; }
+  .sec-label { font-size:10px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--text3); margin-bottom:12px; display:block; }
+  .sec-title { font-size:28px; font-weight:700; letter-spacing:-.02em; color:var(--text1); margin-bottom:10px; }
+  .sub-title { font-size:17px; font-weight:700; color:var(--text1); margin:8px 0 14px; }
+  .sec-desc { font-size:15px; color:var(--text2); line-height:1.7; max-width:720px; margin-bottom:28px; }
+  .sec-desc strong { color:var(--text1); font-weight:600; }
+  hr.rule { border:none; border-top:1px solid var(--rule); max-width:1200px; margin:0 auto; }
+
+  .pattern-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:40px; }
+  @media(max-width:1000px) { .pattern-grid { grid-template-columns:1fr 1fr; } }
+  .pattern-card { background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:18px 18px 16px; text-decoration:none; border-top:3px solid var(--c); transition:border-color .15s, transform .15s; }
+  .pattern-card:hover { transform:translateY(-2px); border-color:var(--c); }
+  .pattern-card .pc-num { font-size:10px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--c); margin-bottom:8px; }
+  .pattern-card .pc-name { font-size:16px; font-weight:700; color:var(--text1); margin-bottom:6px; }
+  .pattern-card .pc-desc { font-size:12.5px; color:var(--text2); line-height:1.55; }
+
+  .steps-list { list-style:none; display:flex; flex-direction:column; gap:10px; margin-bottom:32px; }
+  .step-item { display:flex; gap:16px; align-items:flex-start; background:var(--surface); border:1px solid var(--rule); border-radius:10px; padding:14px 20px; }
+  .step-badge { width:26px; height:26px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:var(--purple); background:rgba(155,114,247,.12); margin-top:1px; }
+  .step-title { font-size:14px; font-weight:600; color:var(--text1); margin-bottom:4px; }
+  .step-body { font-size:13px; color:var(--text2); line-height:1.6; }
+  .step-body strong { color:var(--text1); font-weight:600; }
+
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:32px; }
+  @media(max-width:900px) { .two-col { grid-template-columns:1fr; } }
+  .two-col > * { min-width:0; }
+  .panel { background:var(--surface); border:1px solid var(--rule); border-radius:12px; overflow:hidden; }
+  .panel-hdr { padding:12px 18px; border-bottom:1px solid var(--rule); font-size:10px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--text3); }
+  .panel-body { padding:14px 18px; font-size:13px; color:var(--text2); line-height:1.7; }
+  .panel-body strong { color:var(--text1); font-weight:600; }
+  .panel-body ul { padding-left:18px; }
+  .panel-body li { margin-bottom:4px; }
+
+  .tree { font-family:'SF Mono','Fira Mono',monospace; font-size:12px; line-height:1.75; color:var(--text2); white-space:pre; overflow-x:auto; }
+  .tree b { color:var(--text1); font-weight:600; }
+  .tree i { color:var(--purple); font-style:normal; }
+
+  .graph-wrap { border-radius:12px; overflow:hidden; margin-bottom:14px; background:var(--bg); }
+  .graph-scroll { overflow-x:auto; }
+  .graph-scroll svg { min-width:900px; }
+  .legend { display:flex; flex-wrap:wrap; gap:18px; font-size:12px; color:var(--text3); margin-bottom:32px; align-items:center; }
+  .legend span { display:inline-flex; align-items:center; gap:8px; }
+  .legend .solid { width:28px; height:0; border-top:2px solid var(--purple); }
+  .legend .dashed { width:28px; height:0; border-top:2px dashed var(--slate); }
+  .legend .sw { width:10px; height:10px; border-radius:3px; }
+
+  .wire-table { width:100%; border-collapse:collapse; border:1px solid var(--rule); border-radius:12px; overflow:hidden; margin-bottom:32px; }
+  .wire-table th { font-size:9px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--text3); padding:10px 16px; text-align:left; background:rgba(255,255,255,.03); border-bottom:1px solid var(--rule); }
+  .wire-table td { padding:10px 16px; font-size:13px; color:var(--text2); border-bottom:1px solid rgba(33,40,60,.5); vertical-align:top; }
+  .wire-table tr:last-child td { border-bottom:none; }
+  .wire-table tr:nth-child(even) td { background:var(--surf2); }
+  .wire-table .mono { font-family:'SF Mono','Fira Mono',monospace; font-size:12px; color:var(--purple); }
+  .wire-table .obj { font-weight:600; color:var(--text1); }
+
+  .callout { border-radius:12px; padding:18px 22px; border:1px solid; display:flex; gap:16px; align-items:flex-start; margin-bottom:24px; }
+  .callout-icon { font-size:20px; flex-shrink:0; margin-top:1px; }
+  .callout-title { font-size:14px; font-weight:700; margin-bottom:5px; }
+  .callout-body { font-size:13px; color:var(--text2); line-height:1.7; }
+  .callout-body strong { color:var(--text1); font-weight:600; }
+
+  .page-footer { border-top:1px solid var(--rule); padding:32px 80px; max-width:1200px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; font-size:13px; color:var(--text3); }
+  .page-footer a { color:var(--blue); text-decoration:none; }
+  .page-footer a:hover { text-decoration:underline; }
+
+  @media(max-width:768px) {
+    .topnav { padding:0 16px; gap:12px; }
+    .topnav-sep, .topnav a:not(.topnav-logo):not(.topnav-back) { display:none; }
+    .hero { padding:40px 16px 32px; }
+    .hero-title { font-size:36px; }
+    .section { padding:0 16px 48px; }
+    .pattern-grid { grid-template-columns:1fr; }
+    .wire-table { display:block; overflow-x:auto; }
+    .page-footer { padding:20px 16px; flex-direction:column; gap:8px; text-align:center; }
+  }
+
+  [data-theme="light"] { --bg:#F4F6FA; --surface:#FFFFFF; --surf2:#EEF1F7; --text1:#0D0F14; --text2:#3E4461; --text3:#6B718F; --rule:#DDE1EF; }
+  [data-theme="light"] .topnav { background:rgba(244,246,250,.92); }
+  [data-theme="light"] .graph-wrap { background:#171B24; }
+  [data-theme="light"] code { background:rgba(0,0,0,.06); }
+
+  #theme-btn { position:fixed; bottom:20px; right:20px; z-index:300; background:var(--surface); border:1px solid var(--rule); border-radius:8px; padding:7px 11px; font-size:15px; line-height:1; cursor:pointer; color:var(--text2); box-shadow:0 2px 8px rgba(0,0,0,.15); transition:border-color .15s; }
+  #theme-btn:hover { border-color:var(--blue); }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="index.html" class="topnav-logo">EGTK<span>.</span></a>
+  <div class="topnav-sep"></div>
+  <a href="#start">Start</a>
+  <a href="#exploration">Exploration</a>
+  <a href="#assembly">Assembly</a>
+  <a href="#steps">Lesson Steps</a>
+  <a href="#sorting">Sorting</a>
+  <a href="#combine">Combine</a>
+  <a href="#look">Fonts &amp; Glow</a>
+  <a href="#problems">Problems</a>
+  <a href="vr.html" class="topnav-back">← VR Template</a>
+</nav>
+
+<div class="hero">
+  <div class="breadcrumb"><a href="index.html">EGTK Docs</a><span>/</span><a href="vr.html">VR Template</a><span>/</span>Design Patterns</div>
+  <div class="hero-pill">VR · Lesson design</div>
+  <h1 class="hero-title">VR Design Patterns</h1>
+  <p class="hero-desc">Four ways to build an educational experience, each one a working example in the template scene. This page shows how each is wired: which events call which methods, and which connections the components make for you.</p>
+
+  <div class="pattern-grid">
+    <a class="pattern-card" href="#exploration" style="--c:var(--blue)">
+      <div class="pc-num">Pattern 1</div>
+      <div class="pc-name">Exploration</div>
+      <div class="pc-desc">Point at the parts of a model to see their names; click to learn what each does.</div>
+    </a>
+    <a class="pattern-card" href="#assembly" style="--c:var(--orange)">
+      <div class="pc-num">Pattern 2</div>
+      <div class="pc-name">Assembly</div>
+      <div class="pc-desc">Put parts in their places to build something that works.</div>
+    </a>
+    <a class="pattern-card" href="#steps" style="--c:var(--teal)">
+      <div class="pc-num">Pattern 3</div>
+      <div class="pc-name">Lesson Steps</div>
+      <div class="pc-desc">Walk through a process one stage at a time with Back and Next.</div>
+    </a>
+    <a class="pattern-card" href="#sorting" style="--c:var(--green)">
+      <div class="pc-num">Pattern 4</div>
+      <div class="pc-name">Sorting</div>
+      <div class="pc-desc">Put each object in the right group and learn why when it's wrong.</div>
+    </a>
+  </div>
+</div>
+
+<hr class="rule">
+
+<!-- ── Start ─────────────────────────────────────────────────────────── -->
+<div class="section" id="start" style="padding-top:60px">
+  <span class="sec-label">Before you start</span>
+  <h2 class="sec-title">Switch a pattern on</h2>
+  <p class="sec-desc">Open <code>Assets/EGTK_VR/Scenes/EGTK_VR_Template</code>. Every example lives under <strong>Examples</strong> in the Hierarchy, and each one is a single GameObject. They share the same space in front of the player, so have only <strong>one</strong> on at a time.</p>
+
+  <div class="two-col">
+    <div class="panel">
+      <div class="panel-hdr">Hierarchy</div>
+      <div class="panel-body"><div class="tree"><b>Examples</b>
+├── <b>Basics</b>                  <i>on</i>   grabbing, gate, light switch, spawning
+├── <b>Pattern - Exploration</b>   off
+├── <b>Pattern - Assembly</b>      off
+├── <b>Pattern - Lesson Steps</b>  off
+└── <b>Pattern - Sorting</b>       off</div></div>
+    </div>
+    <div class="panel">
+      <div class="panel-hdr">To study one</div>
+      <div class="panel-body">
+        <ul>
+          <li>Untick <strong>Basics</strong>, tick one pattern, press Play.</li>
+          <li>It works in a headset and in first person. Every event fires the same way in both.</li>
+          <li>To make your own, <strong>duplicate</strong> the pattern object, then swap the models and text. Leave the original as a reference.</li>
+          <li>Use the <strong>Info Panel</strong> to explain things. It's part of the world, so it can be read in a headset.</li>
+          <li>Everything you can point at or pick up has <strong>InteractionGlow</strong>, so it lights up when you point at it, press it or hold it. See <a href="#look" style="color:var(--blue)">Fonts &amp; Glow</a>.</li>
+          <li>Something not working? Check <a href="#problems" style="color:var(--blue)">Common problems</a> first.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub-title">Reading the graphs</h3>
+  <p class="sec-desc">Each box is a component on an object. A line goes from an <strong>event</strong> (something that happened) to a <strong>method</strong> it calls (something to do). Solid lines are connections you make in the Inspector: click <strong>+</strong> on the event, drag in the object, and choose the method. Dashed lines happen automatically, because the component finds its partners itself, so there's nothing to wire.</p>
+  <div class="legend">
+    <span><i class="solid"></i>You wire it in the Inspector</span>
+    <span><i class="dashed"></i>Automatic, nothing to wire</span>
+    <span><i class="sw" style="background:var(--pink)"></i>Player input</span>
+    <span><i class="sw" style="background:var(--purple)"></i>Pattern component</span>
+    <span><i class="sw" style="background:var(--blue)"></i>Text and feedback</span>
+    <span><i class="sw" style="background:var(--green)"></i>Reward</span>
+  </div>
+</div>
+
+<hr class="rule">
+
+<!-- ── 1. Exploration ────────────────────────────────────────────────── -->
+<div class="section" id="exploration" style="padding-top:60px">
+  <span class="sec-label">Pattern 1 · Exploration</span>
+  <h2 class="sec-title">Point at the parts of a plant cell</h2>
+  <p class="sec-desc">The player points at a part and sees its name. Clicking shows what it does on the panel and can play narration. A counter tracks how many parts have been explored, and when every part has been, the panel asks a question. Use this for anatomy, machines, buildings, maps or artworks: anything with named parts.</p>
+
+  <div class="graph-wrap dot-grid"><div class="graph-scroll"><svg id="g-explore"></svg></div></div>
+  <div class="legend"><span><i class="solid"></i>wired</span><span><i class="dashed"></i>automatic</span></div>
+
+  <div class="two-col">
+    <div class="panel">
+      <div class="panel-hdr">What's in it</div>
+      <div class="panel-body"><div class="tree"><b>Pattern - Exploration</b>
+├── Stand
+├── <b>Plant Cell</b>          <i>ExplorationTracker</i>
+│   ├── Cell Wall      <i>InfoHotspot</i>
+│   ├── Nucleus        <i>InfoHotspot</i>
+│   ├── Vacuole        <i>InfoHotspot</i>
+│   ├── Chloroplast    <i>InfoHotspot</i>
+│   └── Mitochondrion  <i>InfoHotspot</i>
+├── Info Panel         <i>InfoPanel</i>
+├── Point at a part…   <i>TextMeshPro</i>
+└── Explored 0 of 5    <i>TextMeshPro</i></div></div>
+    </div>
+    <div class="panel">
+      <div class="panel-hdr">How it works</div>
+      <div class="panel-body">
+        <ul>
+          <li><strong>InfoHotspot</strong> adds an <code>InputXRInteraction</code> to its part and listens to it, so hovering and clicking work in VR and on desktop.</li>
+          <li>With no <strong>Panel</strong> set, a hotspot uses the nearest <strong>InfoPanel</strong>.</li>
+          <li><strong>ExplorationTracker</strong> finds every hotspot among its children when Play starts. To add a part, put it inside <strong>Plant Cell</strong>.</li>
+          <li>A part counts once, however many times it's clicked.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub-title">The one connection you make</h3>
+  <table class="wire-table">
+    <thead><tr><th style="width:17%">On object</th><th style="width:19%">Event</th><th style="width:28%">Calls</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td class="obj">Plant Cell</td><td class="mono">On All Explored</td><td class="mono">Info Panel → InfoPanel.ShowText</td><td>"You've explored every part! Think about it: which part would a plant die without first, and why?"</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub-title">Make it your own</h3>
+  <ol class="steps-list">
+    <li class="step-item"><div class="step-badge">1</div><div><div class="step-title">Swap in your model</div><div class="step-body">Put your model inside the tracker object. Each part you want to explain needs its own <strong>Collider</strong>, because that's what the ray hits.</div></div></li>
+    <li class="step-item"><div class="step-badge">2</div><div><div class="step-title">Add InfoHotspot to each part</div><div class="step-body">Fill in <strong>Title</strong> (shown on hover, keep it to a word or two) and <strong>Description</strong> (shown on click, two or three sentences). Drop a recording into <strong>Narration</strong> to have it read aloud.</div></div></li>
+    <li class="step-item"><div class="step-badge">3</div><div><div class="step-title">End with a question</div><div class="step-body">Wire <strong>On All Explored</strong> to <code>InfoPanel.ShowText</code> with a question that makes the player connect the parts. Use <strong>On Part Explored</strong> on the tracker, or <strong>On Explored</strong> on a single hotspot, to react as they go.</div></div></li>
+  </ol>
+
+  <h3 class="sub-title">If it doesn't work</h3>
+  <table class="wire-table">
+    <thead><tr><th style="width:28%">What you see</th><th style="width:34%">Why</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td class="obj">Pointing at a part does nothing</td><td>The part has no Collider. Imported models usually don't.</td><td>Add a Box, Sphere or Mesh Collider to each part.</td></tr>
+      <tr><td class="obj">A part jumps or wobbles when pointed at</td><td>It grows 8% on hover, around its pivot. Imported parts often have their pivot far from the middle.</td><td>Untick <strong>Scale On Hover</strong> on its Input XR Interaction. InteractionGlow still shows it's pointed at.</td></tr>
+      <tr><td class="obj">Clicking a child part opens its parent's text</td><td>A clickable parent also claims the colliders of everything inside it.</td><td>Don't nest hotspots. Put InfoHotspot only on the parts, not on the model that holds them.</td></tr>
+      <tr><td class="obj">The count says 0 of 4 when there are 5 parts</td><td>The tracker only counts hotspots inside its own object.</td><td>Drag the missing part inside the tracker object in the Hierarchy.</td></tr>
+      <tr><td class="obj">Text appears on the wrong panel</td><td>With no Panel set, a hotspot uses the nearest panel that's switched on.</td><td>Drag the right Info Panel into each hotspot's <strong>Panel</strong>. Select them all to set it at once.</td></tr>
+      <tr><td class="obj">Clicking picks the part up</td><td>The part also has an XR Grab Interactable.</td><td>Remove it if the part should only be clicked.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<hr class="rule">
+
+<!-- ── 2. Assembly ───────────────────────────────────────────────────── -->
+<div class="section" id="assembly" style="padding-top:60px">
+  <span class="sec-label">Pattern 2 · Assembly</span>
+  <h2 class="sec-title">Build a circuit that lights a bulb</h2>
+  <p class="sec-desc">The player picks up a battery, a switch and a bulb and sets each on its see-through outline on the board. The right part snaps in and locks. A wrong part is refused, and the panel explains what the spot needs. When all three are in, the bulb lights and the panel asks for a prediction. Use this for machines, molecules, skeletons and lab setups. Tick <strong>In Order</strong> when the sequence matters.</p>
+
+  <div class="graph-wrap dot-grid"><div class="graph-scroll"><svg id="g-assembly"></svg></div></div>
+  <div class="legend"><span><i class="solid"></i>wired</span><span><i class="dashed"></i>automatic</span></div>
+
+  <div class="two-col">
+    <div class="panel">
+      <div class="panel-hdr">What's in it</div>
+      <div class="panel-body"><div class="tree"><b>Pattern - Assembly</b>
+├── Workbench, Circuit Board, Wire, Parts Table
+├── Info Panel           <i>InfoPanel</i>
+├── Battery              <i>XRGrabInteractable · GrabWeight · InfoHotspot</i>
+├── Switch               <i>XRGrabInteractable · GrabWeight · InfoHotspot</i>
+├── Bulb                 <i>XRGrabInteractable · GrabWeight · InfoHotspot</i>
+├── <b>Circuit</b>              <i>AssemblyChecker · ActionToggle</i>
+│   ├── Battery Slot     <i>AssemblySlot</i>
+│   ├── Switch Slot      <i>AssemblySlot</i>
+│   └── Bulb Slot        <i>AssemblySlot</i>
+│       └── Bulb Light   (off until assembled)
+├── 0 of 3 parts placed  <i>TextMeshPro</i>
+└── Start Over Button    <i>InputXRInteraction</i></div></div>
+    </div>
+    <div class="panel">
+      <div class="panel-hdr">How it works</div>
+      <div class="panel-body">
+        <ul>
+          <li><strong>AssemblySlot</strong> is an XR socket. It only accepts its <strong>Correct Part</strong> (or anything with the <strong>Correct Tag</strong>) and draws that part's outline as a ghost until it's filled.</li>
+          <li><strong>Lock When Placed</strong> stops the part being pulled back out.</li>
+          <li>A part that's dropped on the wrong slot fires <strong>On Wrong Part</strong>. A right part placed before its turn fires <strong>On Too Early</strong>.</li>
+          <li><strong>AssemblyChecker</strong> finds the slots among its children and listens to them. With <strong>In Order</strong> ticked, it follows Hierarchy order.</li>
+          <li>The parts' InfoHotspots have a title and no description, so they show a name on hover and nothing else.</li>
+          <li><strong>Reset Assembly</strong> unlocks every part, takes it out of its slot or the player's hand, and puts it back where it started. The <strong>Start Over</strong> button calls it.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub-title">The connections you make</h3>
+  <table class="wire-table">
+    <thead><tr><th style="width:17%">On object</th><th style="width:19%">Event</th><th style="width:28%">Calls</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td class="obj">Battery Slot</td><td class="mono">On Wrong Part</td><td class="mono">Info Panel → InfoPanel.ShowText</td><td>"That's not the battery. This spot needs the energy source that pushes current around the circuit."</td></tr>
+      <tr><td class="obj">Switch Slot</td><td class="mono">On Wrong Part</td><td class="mono">Info Panel → InfoPanel.ShowText</td><td>"That's not the switch. This spot needs the part that opens and closes the circuit."</td></tr>
+      <tr><td class="obj">Bulb Slot</td><td class="mono">On Wrong Part</td><td class="mono">Info Panel → InfoPanel.ShowText</td><td>"That's not the bulb. This spot needs the part that turns electrical energy into light."</td></tr>
+      <tr><td class="obj">Circuit</td><td class="mono">On Assembled</td><td class="mono">Circuit → ActionToggle.AllOn</td><td>Targets: Bulb Light</td></tr>
+      <tr><td class="obj">Circuit</td><td class="mono">On Assembled</td><td class="mono">Info Panel → InfoPanel.ShowText</td><td>"The circuit is complete, so current flows and the bulb lights. Predict: what would happen if the switch were left open?"</td></tr>
+      <tr><td class="obj">Start Over Button</td><td class="mono">On Click</td><td class="mono">Circuit → AssemblyChecker.ResetAssembly</td><td></td></tr>
+      <tr><td class="obj">Circuit</td><td class="mono">On No Longer Assembled</td><td class="mono">Circuit → ActionToggle.AllOff</td><td>The bulb goes dark again</td></tr>
+      <tr><td class="obj">Circuit</td><td class="mono">On No Longer Assembled</td><td class="mono">Info Panel → InfoPanel.ShowStartText</td><td>Puts the instructions back</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub-title">Make it your own</h3>
+  <ol class="steps-list">
+    <li class="step-item"><div class="step-badge">1</div><div><div class="step-title">Make the parts grabbable</div><div class="step-body">Each part needs a <strong>Rigidbody</strong>, a <strong>Collider</strong> and an <strong>XR Grab Interactable</strong>. Add <strong>GrabWeight</strong> if heavy parts should feel heavy.</div></div></li>
+    <li class="step-item"><div class="step-badge">2</div><div><div class="step-title">Add a slot for each part</div><div class="step-body">Make an empty GameObject where the part belongs, add a <strong>Sphere Collider</strong> with <strong>Is Trigger</strong> ticked (radius about 0.1), then add <strong>AssemblySlot</strong> and drag the part into <strong>Correct Part</strong>. The part will snap to the slot's position and rotation.</div></div></li>
+    <li class="step-item"><div class="step-badge">3</div><div><div class="step-title">Group the slots under one checker</div><div class="step-body">Put the slots inside an object with <strong>AssemblyChecker</strong>, and wire <strong>On Assembled</strong> to the payoff: a light, an animation, a sound or the next step of a lesson.</div></div></li>
+    <li class="step-item"><div class="step-badge">4</div><div><div class="step-title">Explain mistakes</div><div class="step-body">Wire each slot's <strong>On Wrong Part</strong> to the panel with what that spot does, not just "wrong". If <strong>In Order</strong> is ticked, use <strong>On Too Early</strong> to say which part goes first.</div></div></li>
+    <li class="step-item"><div class="step-badge">5</div><div><div class="step-title">Let them try again</div><div class="step-body">Wire a button's <strong>On Click</strong> to <code>AssemblyChecker.ResetAssembly</code>. Wire <strong>On No Longer Assembled</strong> to undo the reward, for example <code>ActionToggle.AllOff</code>.</div></div></li>
+  </ol>
+
+  <h3 class="sub-title">If it doesn't work</h3>
+  <table class="wire-table">
+    <thead><tr><th style="width:28%">What you see</th><th style="width:34%">Why</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td class="obj">The part won't snap in</td><td>The slot's trigger is too small, isn't ticked <strong>Is Trigger</strong>, or the part isn't its <strong>Correct Part</strong>.</td><td>Make the Sphere Collider bigger (0.1–0.15), tick Is Trigger, and check Correct Part is the object with the XR Grab Interactable.</td></tr>
+      <tr><td class="obj">It snaps in crooked or off to one side</td><td>The part lines up its grab point with the slot's position and rotation. Imported models often have an off-center pivot.</td><td>Rotate the slot until the part sits right, or give the part's XR Grab Interactable an <strong>Attach Transform</strong> (an empty child at its middle).</td></tr>
+      <tr><td class="obj">It snaps into the slot next door</td><td>Two slots' trigger areas overlap.</td><td>Shrink the triggers or space the slots out. Select a slot to see its sphere in the Scene view.</td></tr>
+      <tr><td class="obj">The ghost outline is missing</td><td>The ghost copies the part's meshes. Skinned (animated) meshes and parts with no Mesh Renderer have nothing to copy.</td><td>Use a plain mesh for the part, or untick <strong>Show Ghost</strong> and mark the spot another way.</td></tr>
+      <tr><td class="obj">On Wrong Part never fires</td><td>It fires when a wrong part is let go <em>inside</em> the slot's trigger, not when it's held near it.</td><td>Drop it on the slot. Check the trigger is big enough to reach.</td></tr>
+      <tr><td class="obj">Error about a non-convex Mesh Collider</td><td>A part that moves can't use a plain Mesh Collider.</td><td>Tick <strong>Convex</strong> on it, or use simple colliders.</td></tr>
+      <tr><td class="obj">Nothing can be taken out to try again</td><td><strong>Lock When Placed</strong> is on.</td><td>Add a Start Over button (step 5), or untick Lock When Placed.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<hr class="rule">
+
+<!-- ── 3. Lesson Steps ───────────────────────────────────────────────── -->
+<div class="section" id="steps" style="padding-top:60px">
+  <span class="sec-label">Pattern 3 · Lesson Steps</span>
+  <h2 class="sec-title">The water cycle, one stage at a time</h2>
+  <p class="sec-desc">A list of steps, each with its own instructions and its own objects. Next and Back move through them. Step 1 introduces the key words, and step 3 can't be skipped: the player has to click the cloud before Next works. The last step asks them to explain the whole cycle. Use this for processes, history timelines, procedures and guided tours. A step can also move the player to a new place.</p>
+
+  <div class="graph-wrap dot-grid"><div class="graph-scroll"><svg id="g-steps"></svg></div></div>
+  <div class="legend"><span><i class="solid"></i>wired</span><span><i class="dashed"></i>automatic</span></div>
+
+  <div class="two-col">
+    <div class="panel">
+      <div class="panel-hdr">What's in it</div>
+      <div class="panel-body"><div class="tree"><b>Pattern - Lesson Steps</b>   <i>LessonSteps</i>
+├── Ocean, Hill, Sun, River
+├── Vapor           (rising drops, ActionAnimateTransform)
+├── Cloud           <i>InputXRInteraction</i>
+├── Rain            (falling drops, ActionAnimateTransform)
+├── Info Panel      <i>InfoPanel</i>
+├── Button Stand
+├── Back Button     <i>InputXRInteraction</i>
+└── Next Button     <i>InputXRInteraction</i></div></div>
+    </div>
+    <div class="panel">
+      <div class="panel-hdr">The six steps</div>
+      <div class="panel-body">
+        <ul>
+          <li><strong>1 Key words</strong>: the four terms before anything moves.</li>
+          <li><strong>2 Evaporation</strong>: sun and rising vapour appear.</li>
+          <li><strong>3 Condensation</strong>: <em>Needs Completing</em>. Next shows "Click the cloud first." until the cloud is clicked.</li>
+          <li><strong>4 Precipitation</strong>: the rain appears.</li>
+          <li><strong>5 Collection</strong>: the river appears.</li>
+          <li><strong>6 Think about it</strong>: everything at once, and a question to answer.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub-title">The connections you make</h3>
+  <table class="wire-table">
+    <thead><tr><th style="width:17%">On object</th><th style="width:19%">Event</th><th style="width:28%">Calls</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td class="obj">Back Button</td><td class="mono">On Click</td><td class="mono">Pattern - Lesson Steps → LessonSteps.Previous</td><td></td></tr>
+      <tr><td class="obj">Next Button</td><td class="mono">On Click</td><td class="mono">Pattern - Lesson Steps → LessonSteps.Next</td><td></td></tr>
+      <tr><td class="obj">Cloud</td><td class="mono">On Click</td><td class="mono">Pattern - Lesson Steps → LessonSteps.CompleteStep</td><td>Only does something during a step that's waiting for it</td></tr>
+      <tr><td class="obj">Pattern - Lesson Steps</td><td class="mono">On Lesson Finished</td><td class="mono">Info Panel → InfoPanel.ShowText</td><td>"Lesson complete! Press Back to review any step."</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub-title">Make it your own</h3>
+  <ol class="steps-list">
+    <li class="step-item"><div class="step-badge">1</div><div><div class="step-title">Write the steps</div><div class="step-body">In <strong>LessonSteps</strong>, add a step per stage. Give each a short <strong>Title</strong> and a few lines of <strong>Instructions</strong>. The panel heading shows "Step 2 of 6: Evaporation" for you.</div></div></li>
+    <li class="step-item"><div class="step-badge">2</div><div><div class="step-title">Choose what each step shows</div><div class="step-body">Drag objects into <strong>Show During Step</strong>. Anything listed in any step is hidden when it isn't listed in the current one. To keep something on for several steps, list it in each. Objects not in any list are never touched.</div></div></li>
+    <li class="step-item"><div class="step-badge">3</div><div><div class="step-title">Make the player do something</div><div class="step-body">Tick <strong>Needs Completing</strong> and wire the action to <code>LessonSteps.CompleteStep</code>. The action could be a click, an Assembly Checker's On Assembled, or a trigger zone. Use <code>CompleteStepAndContinue</code> to move on straight away. <strong>Completed Message</strong> tells the player it worked.</div></div></li>
+    <li class="step-item"><div class="step-badge">4</div><div><div class="step-title">Move between places (optional)</div><div class="step-body">Drag an empty GameObject into <strong>Move Player To</strong>. The player jumps there when the step starts, facing the object's blue arrow. It works for a VR player wherever they are standing in their play area.</div></div></li>
+  </ol>
+
+  <div class="callout" style="background:rgba(45,212,191,.05);border-color:rgba(45,212,191,.2)">
+    <div class="callout-icon">🎮</div>
+    <div>
+      <div class="callout-title" style="color:var(--teal)">Next on a controller button</div>
+      <div class="callout-body">Instead of (or as well as) the button cubes, add a row to the <strong>Controller Hub</strong>, for example <strong>Right Trigger ⇄ F</strong>, and wire its <strong>On Pressed</strong> to <code>LessonSteps.Next</code>.</div>
+    </div>
+  </div>
+
+  <h3 class="sub-title">If it doesn't work</h3>
+  <table class="wire-table">
+    <thead><tr><th style="width:28%">What you see</th><th style="width:34%">Why</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td class="obj">The buttons, panel or whole lesson vanished at Play</td><td>Everything in any step's <strong>Show During Step</strong> is hidden at Start, including everything inside it. Listing a parent of the buttons, the panel or the LessonSteps object hides them too.</td><td>List only the scenery for each step. Keep buttons, the panel and the LessonSteps object out of every list.</td></tr>
+      <tr><td class="obj">Something is missing in steps 1 and 2</td><td>It's listed in step 3 only, so it's hidden in every other step.</td><td>Add it to each step it should appear in.</td></tr>
+      <tr><td class="obj">Next does nothing</td><td>The step has <strong>Needs Completing</strong> ticked and nothing has called <code>CompleteStep</code>.</td><td>Wire the task to <code>LessonSteps.CompleteStep</code>, or untick Needs Completing.</td></tr>
+      <tr><td class="obj">A click completes the wrong step</td><td><code>CompleteStep</code> completes whatever step is current.</td><td>Wire it from an object that only appears during that step.</td></tr>
+      <tr><td class="obj">The player lands in the floor or faces the wrong way</td><td>The <strong>Move Player To</strong> object is below the floor or turned.</td><td>Put it at floor height and point its blue (Z) arrow where the player should look.</td></tr>
+      <tr><td class="obj">A held object disappears at Next</td><td>It was listed in a step's objects, so the next step hid it.</td><td>Keep grabbable objects out of step lists, or let the player put them down first.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<hr class="rule">
+
+<!-- ── 4. Sorting ────────────────────────────────────────────────────── -->
+<div class="section" id="sorting" style="padding-top:60px">
+  <span class="sec-label">Pattern 4 · Sorting</span>
+  <h2 class="sec-title">Living or non-living?</h2>
+  <p class="sec-desc">Six objects on a table and two bins. Each object in the right bin adds a point, and taking it out removes the point. An object in the wrong bin stays there, and the panel explains why it belongs in the other. At six points the panel asks which was hardest to decide. Use this for classification, recycling, food groups, materials, eras or true and false.</p>
+
+  <div class="graph-wrap dot-grid"><div class="graph-scroll"><svg id="g-sorting"></svg></div></div>
+  <div class="legend"><span><i class="solid"></i>wired</span><span><i class="dashed"></i>automatic</span></div>
+
+  <div class="two-col">
+    <div class="panel">
+      <div class="panel-hdr">What's in it</div>
+      <div class="panel-body"><div class="tree"><b>Pattern - Sorting</b>   <i>GameCollectionManager</i>
+├── Items Table
+├── Info Panel        <i>InfoPanel</i>
+├── Leaf, Mushroom, Fish, Rock, Coin, Bottle
+│                     <i>XRGrabInteractable · GrabWeight · InfoHotspot</i>
+├── <b>Living Bin</b>
+│   ├── Base, Walls, label
+│   └── Drop Zone     <i>InputXRTriggerZone</i>
+└── <b>Non-living Bin</b>
+    ├── Base, Walls, label
+    └── Drop Zone     <i>InputXRTriggerZone</i></div></div>
+    </div>
+    <div class="panel">
+      <div class="panel-hdr">How it works</div>
+      <div class="panel-body">
+        <ul>
+          <li>Each <strong>Drop Zone</strong> has <strong>Detect</strong> set to <strong>Specific Objects</strong> and lists the three items that belong in it under <strong>Accepted Objects</strong>.</li>
+          <li>An object counts as <em>placed</em> once it's inside and the player has let go, so waving it through doesn't score.</li>
+          <li>Any other grabbable object let go inside fires <strong>On Wrong Object Placed</strong>.</li>
+          <li>The <strong>GameCollectionManager</strong> keeps the score, shows it on screen (<strong>Show UI</strong>), and has a <strong>Threshold</strong> at 6 whose <strong>On Crossed Up</strong> fires once when the last item goes in.</li>
+          <li>Items have different <strong>GrabWeight</strong> values. The rock is heavy, the leaf barely weighs anything.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub-title">The connections you make</h3>
+  <table class="wire-table">
+    <thead><tr><th style="width:17%">On object</th><th style="width:19%">Event</th><th style="width:28%">Calls</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td class="obj">Each Drop Zone</td><td class="mono">On Object Placed</td><td class="mono">Pattern - Sorting → GameCollectionManager.Increment</td><td>1</td></tr>
+      <tr><td class="obj">Each Drop Zone</td><td class="mono">On Object Removed</td><td class="mono">Pattern - Sorting → GameCollectionManager.Decrement</td><td>1</td></tr>
+      <tr><td class="obj">Living Bin's Drop Zone</td><td class="mono">On Wrong Object Placed</td><td class="mono">Info Panel → InfoPanel.ShowText</td><td>"Not living: it doesn't grow, take in food or reproduce. Try the other bin."</td></tr>
+      <tr><td class="obj">Non-living Bin's Drop Zone</td><td class="mono">On Wrong Object Placed</td><td class="mono">Info Panel → InfoPanel.ShowText</td><td>"This one is alive: it grows, takes in food and reproduces. Try the other bin."</td></tr>
+      <tr><td class="obj">Pattern - Sorting</td><td class="mono">Thresholds › 6 › On Crossed Up</td><td class="mono">Info Panel → InfoPanel.ShowText</td><td>"All sorted! Which one was hardest to decide, and what made you sure in the end?"</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub-title">Make it your own</h3>
+  <ol class="steps-list">
+    <li class="step-item"><div class="step-badge">1</div><div><div class="step-title">Make the objects grabbable</div><div class="step-body">Each needs a <strong>Rigidbody</strong>, a <strong>Collider</strong> and an <strong>XR Grab Interactable</strong>. An <strong>InfoHotspot</strong> with only a Title shows its name on hover.</div></div></li>
+    <li class="step-item"><div class="step-badge">2</div><div><div class="step-title">Make a zone per group</div><div class="step-body">An object with a trigger <strong>Box Collider</strong> and <strong>InputXRTriggerZone</strong>. Set <strong>Detect</strong> to <strong>Specific Objects</strong> and drag in the objects that belong. If there are many, give them a Tag and use <strong>Tag</strong> mode instead.</div></div></li>
+    <li class="step-item"><div class="step-badge">3</div><div><div class="step-title">Score it and finish it</div><div class="step-body">Wire placed and removed to <code>Increment</code> and <code>Decrement</code>, and set a threshold at the total number of objects. For more groups, add more zones. The wiring is the same for each.</div></div></li>
+  </ol>
+
+  <h3 class="sub-title">If it doesn't work</h3>
+  <table class="wire-table">
+    <thead><tr><th style="width:28%">What you see</th><th style="width:34%">Why</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td class="obj">A copied object counts as wrong</td><td>A copy isn't in the bin's <strong>Accepted Objects</strong> list.</td><td>Drag the copy into the list. For lots of objects, give them a Tag and set <strong>Detect</strong> to <strong>Tag</strong>.</td></tr>
+      <tr><td class="obj">The right object doesn't score</td><td>The list holds a child mesh, not the object with the XR Grab Interactable. Or the object has no Rigidbody, which trigger zones need.</td><td>List the top object of the item, the one with the XR Grab Interactable and Rigidbody.</td></tr>
+      <tr><td class="obj">It scores while still in the hand</td><td>It doesn't: an object only counts once it's let go inside.</td><td>Let go of it in the bin.</td></tr>
+      <tr><td class="obj">Objects fall through or bounce out of the bin</td><td>The bin walls have no colliders, or the object was thrown hard.</td><td>Give the walls colliders. Taking an object out removes its point, so a bounce-out just doesn't count.</td></tr>
+      <tr><td class="obj">Nothing happens at all</td><td>The Drop Zone's collider isn't <strong>Is Trigger</strong>.</td><td>Tick Is Trigger on the Drop Zone's Box Collider.</td></tr>
+      <tr><td class="obj">The reflection question shows too early</td><td>The threshold isn't the number of objects.</td><td>Set the threshold to the total number of objects.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<hr class="rule">
+
+
+<!-- ── Combine ───────────────────────────────────────────────────────── -->
+<div class="section" id="combine" style="padding-top:60px">
+  <span class="sec-label">Going further</span>
+  <h2 class="sec-title">Combine patterns into one lesson</h2>
+  <p class="sec-desc">The patterns slot together. Use <strong>Lesson Steps</strong> as the spine, show a different pattern in each step, and let each pattern's "done" event complete its step. For example: explore the cell, then build something, then sort.</p>
+
+  <div class="graph-wrap dot-grid"><div class="graph-scroll"><svg id="g-combine"></svg></div></div>
+  <div class="legend"><span><i class="solid"></i>wired</span><span><i class="dashed"></i>automatic</span></div>
+
+  <h3 class="sub-title">The connections you make</h3>
+  <table class="wire-table">
+    <thead><tr><th style="width:17%">On object</th><th style="width:22%">Event</th><th style="width:30%">Calls</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td class="obj">Plant Cell</td><td class="mono">On All Explored</td><td class="mono">LessonSteps.CompleteStep</td><td>Step 2 has Needs Completing ticked</td></tr>
+      <tr><td class="obj">Circuit</td><td class="mono">On Assembled</td><td class="mono">LessonSteps.CompleteStep</td><td>Step 3</td></tr>
+      <tr><td class="obj">Pattern - Sorting</td><td class="mono">Thresholds › 6 › On Crossed Up</td><td class="mono">LessonSteps.CompleteStepAndContinue</td><td>Step 4, moves straight on</td></tr>
+    </tbody>
+  </table>
+
+  <ol class="steps-list">
+    <li class="step-item"><div class="step-badge">1</div><div><div class="step-title">Make one lesson object</div><div class="step-body">Add <strong>LessonSteps</strong> to an empty GameObject that isn't inside any pattern, with one Info Panel for the whole lesson.</div></div></li>
+    <li class="step-item"><div class="step-badge">2</div><div><div class="step-title">One pattern per step</div><div class="step-body">Drag each pattern's root object into its step's <strong>Show During Step</strong>, and tick <strong>Needs Completing</strong> on those steps. All of them can be switched on in the Hierarchy, because the lesson hides the ones that aren't current.</div></div></li>
+    <li class="step-item"><div class="step-badge">3</div><div><div class="step-title">Give them room</div><div class="step-body">The examples all sit in the same spot. Move each pattern to its own place and use <strong>Move Player To</strong> to take the player there, or keep them in one spot since only one shows at a time.</div></div></li>
+    <li class="step-item"><div class="step-badge">4</div><div><div class="step-title">One panel, set by hand</div><div class="step-body">Each pattern brought its own Info Panel. Delete the extras and drag the lesson's panel into every hotspot's <strong>Panel</strong> and into the events that call <code>ShowText</code>, so nothing hunts for "the nearest" panel. Use a step's <strong>Completed Message</strong> for the "well done, press Next" text.</div></div></li>
+  </ol>
+</div>
+
+<hr class="rule">
+
+<!-- ── Look ──────────────────────────────────────────────────────────── -->
+<div class="section" id="look" style="padding-top:60px">
+  <span class="sec-label">Look and feel</span>
+  <h2 class="sec-title">Fonts, glow and bloom</h2>
+
+  <h3 class="sub-title">Use your own font</h3>
+  <p class="sec-desc">All text uses <strong>TextMeshPro</strong>, which needs a <em>Font Asset</em> rather than a .ttf or .otf file. To make one, drop the font file into the project, right-click it, and choose <strong>Create › TextMeshPro › Font Asset</strong>. Drag the new asset into any font field below. Fonts with thin strokes are hard to read in a headset, so check yours there.</p>
+  <table class="wire-table">
+    <thead><tr><th style="width:24%">Text</th><th style="width:26%">Comes from</th><th>Set its font in</th></tr></thead>
+    <tbody>
+      <tr><td class="obj">Panel title and text</td><td class="mono">InfoPanel</td><td><strong>Title Font</strong> and <strong>Text Font</strong>, with size, color and alignment for each. Empty means the project's default font.</td></tr>
+      <tr><td class="obj">Names that appear on hover</td><td class="mono">InfoHotspot</td><td><strong>Name Font</strong>, size, color and outline. Empty uses the panel's Title Font, so setting the panel sets both.</td></tr>
+      <tr><td class="obj">Progress counters, bin names, button labels, instructions</td><td class="mono">TextMeshPro objects in each pattern</td><td>Select the text object and set <strong>Font Asset</strong> on its TextMeshPro component.</td></tr>
+      <tr><td class="obj">Sorting score</td><td class="mono">GameCollectionManager</td><td><strong>Custom Font</strong> under UI Text.</td></tr>
+      <tr><td class="obj">Dialogue and on-screen text (Basics)</td><td class="mono">ActionDialogueSequence, ActionDisplayText</td><td><strong>Custom Font</strong> / <strong>Font</strong>. Health, timer, inventory, store and Game UI Manager each have <strong>Custom Font</strong> too.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout" style="background:rgba(79,142,247,.05);border-color:rgba(79,142,247,.2)">
+    <div class="callout-icon">🔤</div>
+    <div>
+      <div class="callout-title" style="color:var(--blue)">One font everywhere</div>
+      <div class="callout-body">Set <strong>Edit › Project Settings › TextMesh Pro › Settings › Default Font Asset</strong> to your font. Every empty font field above then uses it, and so does any new TextMeshPro text you add. Text objects that already exist in the scene keep their font, so set those by hand (select several at once to set them together).</div>
+    </div>
+  </div>
+
+  <h3 class="sub-title">Glow when pointed at, pressed and held</h3>
+  <p class="sec-desc"><strong>InteractionGlow</strong> lights an object up using its material's Emission. Add it to anything with an XR Grab Interactable or an Input XR Interaction. Every clickable and grabbable object in the examples has one. It works in VR and on desktop.</p>
+  <table class="wire-table">
+    <thead><tr><th style="width:20%">Field</th><th style="width:16%">Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">Hover Glow</td><td>soft blue</td><td>While the player points at it.</td></tr>
+      <tr><td class="mono">Press Glow</td><td>warm orange</td><td>While the player presses a button or holds an object.</td></tr>
+      <tr><td class="mono">Click Flash</td><td>bright white</td><td>A quick flash on each click. <code>Flash()</code> triggers it from any event, for example to make a part light up when the panel mentions it.</td></tr>
+      <tr><td class="mono">Fade Time / Flash Time</td><td>0.12 / 0.35 s</td><td>How quickly it fades in and out.</td></tr>
+      <tr><td class="mono">Include Children</td><td>on</td><td>Lights up every piece of a model, not just the top object.</td></tr>
+    </tbody>
+  </table>
+  <p class="sec-desc">Set a color to black to switch that glow off. Raise the color picker's <strong>Intensity</strong> to make it bloom. Glow needs a <strong>URP Lit</strong> material (the default). <em>Unlit</em> materials have no emission, so they won't glow.</p>
+
+  <h3 class="sub-title">Bloom</h3>
+  <p class="sec-desc">The scene has a <strong>Glow Volume</strong> with Bloom, and post processing is on for both cameras. Bloom only picks up colors brighter than 1, so glowing objects shine while white walls and UI text don't. Bloom needs <strong>HDR</strong>, which the VR template turns off; it's switched on with <strong>EGTK VR › Turn On HDR For Glow</strong>.</p>
+  <table class="wire-table">
+    <thead><tr><th style="width:24%">To change</th><th>Do this</th></tr></thead>
+    <tbody>
+      <tr><td class="obj">How strong bloom is</td><td>Select <strong>Glow Volume</strong> and change Bloom's <strong>Intensity</strong> (0.8). <strong>Threshold</strong> (1) is how bright something must be to bloom; lower it and white surfaces start to bloom too.</td></tr>
+      <tr><td class="obj">Make any object glow</td><td>On its material tick <strong>Emission</strong> and set the color with an Intensity above 0. Make a new material first, or every object sharing it will glow.</td></tr>
+      <tr><td class="obj">Turn bloom off</td><td>Switch off the <strong>Glow Volume</strong> object.</td></tr>
+      <tr><td class="obj">Nothing blooms</td><td>Check HDR is on (menu above), <strong>Post Processing</strong> is ticked on the camera you're using (XR Origin's Main Camera and Desktop Camera), and the Glow Volume is switched on.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout" style="background:rgba(251,146,60,.05);border-color:rgba(251,146,60,.2)">
+    <div class="callout-icon">⚠️</div>
+    <div>
+      <div class="callout-title" style="color:var(--orange)">Bloom costs frame rate</div>
+      <div class="callout-body">On a PC-connected headset it's fine. Built to run on a standalone Quest, HDR and bloom cost noticeable frame rate, and dropped frames cause motion sickness. For a standalone build, switch the Glow Volume off. InteractionGlow still works without bloom, just without the halo.</div>
+    </div>
+  </div>
+</div>
+
+<hr class="rule">
+
+<!-- ── Problems ──────────────────────────────────────────────────────── -->
+<div class="section" id="problems" style="padding-top:60px">
+  <span class="sec-label">Troubleshooting</span>
+  <h2 class="sec-title">Common problems in every pattern</h2>
+  <p class="sec-desc">These come up whatever you build. Each pattern also has its own "If it doesn't work" list.</p>
+  <table class="wire-table">
+    <thead><tr><th style="width:28%">What you see</th><th style="width:34%">Why</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td class="obj">Can't point at, click or grab my model</td><td>Imported models usually have no colliders, and the ray only hits colliders.</td><td>Add colliders to each part before pressing Play.</td></tr>
+      <tr><td class="obj">Error: "Non-convex MeshCollider with non-kinematic Rigidbody"</td><td>Objects that move can't use a plain Mesh Collider.</td><td>Tick <strong>Convex</strong>, or use Box, Sphere and Capsule colliders.</td></tr>
+      <tr><td class="obj">Can pick things up in VR but not on desktop</td><td>The desktop player can only reach 3 m to grab (20 m to click).</td><td>Walk closer, or raise <strong>Reach Distance</strong> on the Desktop Camera's DesktopGrabInteractor.</td></tr>
+      <tr><td class="obj">Text goes to the wrong panel</td><td>Components with no panel set use the nearest one that's switched on.</td><td>Drag the panel in yourself.</td></tr>
+      <tr><td class="obj"><code>ShowText</code> has no text box</td><td>The dynamic version was picked, or the wrong component.</td><td>In the dropdown pick <strong>InfoPanel › ShowText</strong> from the <em>Static Parameters</em> part of the list.</td></tr>
+      <tr><td class="obj">Two patterns on top of each other</td><td>More than one pattern is switched on, or a copy was made in the same place.</td><td>Switch the others off, or move the copy. Copying a whole pattern keeps its wiring pointed at its own objects, so copies are safe.</td></tr>
+      <tr><td class="obj">Text runs off the bottom of the panel</td><td>The panel is a fixed size.</td><td>Shorten the text (short is better in VR anyway) or raise the panel's <strong>Width</strong> and <strong>Height</strong>.</td></tr>
+      <tr><td class="obj">Text is blurry or too small in the headset</td><td>Body text under about 28 px, or the panel is more than 2 m away.</td><td>Raise <strong>Text Size</strong>, or move the panel closer to where the player stands.</td></tr>
+      <tr><td class="obj">My object doesn't glow</td><td>It has no InteractionGlow, or its material is Unlit.</td><td>Add InteractionGlow, and use a URP Lit material.</td></tr>
+      <tr><td class="obj">Works on desktop, not in VR</td><td>In VR, <strong>grip</strong> grabs and <strong>trigger</strong> clicks. Pointing uses the ray from the hand.</td><td>Aim the ray at the object and pull the trigger, or reach out and grip.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<hr class="rule">
+
+<!-- ── Research ──────────────────────────────────────────────────────── -->
+<div class="section" id="research" style="padding-top:60px">
+  <span class="sec-label">Why they're built this way</span>
+  <h2 class="sec-title">What the research says</h2>
+  <p class="sec-desc">Headsets reliably make lessons more engaging, but not automatically better at teaching. A rich world competes for attention with the thing being learned. These choices in the examples are the ones the research supports, and they're worth keeping when you make your own.</p>
+  <table class="wire-table">
+    <thead><tr><th>Principle</th><th>In the examples</th></tr></thead>
+    <tbody>
+      <tr><td class="obj">Teach the key words first</td><td>The water cycle opens with a vocabulary step before anything moves, so the player isn't decoding new words and a new world at once.</td></tr>
+      <tr><td class="obj">Keep text short</td><td>Hover shows only a name. Detail comes on click, on a panel next to the object, or as narration instead of text.</td></tr>
+      <tr><td class="obj">Do, don't watch</td><td>Every pattern needs the player to act: point, place, sort or complete a step.</td></tr>
+      <tr><td class="obj">Explain mistakes</td><td>Wrong parts and wrong bins say <em>why</em> they're wrong and what belongs there, rather than just buzzing.</td></tr>
+      <tr><td class="obj">One thing at a time</td><td>Lesson Steps shows only the current stage's objects, and the assembly can be put in order.</td></tr>
+      <tr><td class="obj">End by explaining or predicting</td><td>Every pattern finishes with a question for the player to answer, out loud, to a partner or on paper.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<footer class="page-footer">
+  <span>EGTK Documentation</span>
+  <span><a href="vr.html">← VR &amp; Desktop Template</a> &nbsp;·&nbsp; <a href="index.html">All docs</a></span>
+</footer>
+
+<button id="theme-btn" title="Toggle light/dark">☀️</button>
+
+<script>
+// Node graph: boxes are components, lines go from an event to the method it calls.
+// Edge options: auto (dashed, the component connects itself), t (label position 0-1).
+function drawGraph(svgId, {nodes, edges, w, h}) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById(svgId);
+  if (!svg) return;
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  svg.setAttribute('width', '100%');
+  svg.style.display = 'block';
+
+  function mkEl(tag, attrs, text) {
+    const e = document.createElementNS(NS, tag);
+    Object.entries(attrs).forEach(([k,v]) => e.setAttribute(k,v));
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  const defs = mkEl('defs', {});
+  const colors = [...new Set([...nodes.map(n=>n.color), ...edges.map(e=>e.color)])];
+  const glow = {};
+  colors.forEach((color, i) => {
+    const id = svgId+'-glow-'+i; glow[color] = id;
+    const f = mkEl('filter', {id, x:'-60%', y:'-60%', width:'220%', height:'220%'});
+    f.appendChild(mkEl('feGaussianBlur', {in:'SourceGraphic', stdDeviation:'3', result:'blur'}));
+    const merge = mkEl('feMerge', {});
+    merge.appendChild(mkEl('feMergeNode', {in:'blur'}));
+    merge.appendChild(mkEl('feMergeNode', {in:'SourceGraphic'}));
+    f.appendChild(merge); defs.appendChild(f);
+  });
+  svg.appendChild(defs);
+  svg.appendChild(mkEl('rect', {x:'0.5', y:'0.5', width:w-1, height:h-1, rx:'12', fill:'none', stroke:'#21283C'}));
+
+  const byId = Object.fromEntries(nodes.map(n => [n.id, n]));
+  function port(node, key, out) {
+    const p = node.ports && node.ports[key];
+    return { x: out ? node.x + node.w : node.x, y: node.y + (p ? p : node.h / 2) };
+  }
+  function bez(p1, p2) {
+    const dx = Math.max(40, Math.abs(p2.x - p1.x) * 0.5);
+    return [p1, {x:p1.x+dx, y:p1.y}, {x:p2.x-dx, y:p2.y}, p2];
+  }
+  function at(c, t) {
+    const m = 1 - t;
+    return { x: m*m*m*c[0].x + 3*m*m*t*c[1].x + 3*m*t*t*c[2].x + t*t*t*c[3].x,
+             y: m*m*m*c[0].y + 3*m*m*t*c[1].y + 3*m*t*t*c[2].y + t*t*t*c[3].y };
+  }
+
+  const labels = [];
+  edges.forEach((edge, i) => {
+    const from = byId[edge.from], to = byId[edge.to];
+    const c = bez(port(from, edge.fp, true), port(to, edge.tp, false));
+    const d = `M ${c[0].x} ${c[0].y} C ${c[1].x} ${c[1].y} ${c[2].x} ${c[2].y} ${c[3].x} ${c[3].y}`;
+    const id = svgId + '-e' + i;
+    const color = edge.auto ? '#94A3C8' : edge.color;
+    svg.appendChild(mkEl('path', Object.assign({id, d, fill:'none', stroke:color, 'stroke-width':'1.6', opacity: edge.auto ? '0.45' : '0.55'},
+      edge.auto ? {'stroke-dasharray':'5 4'} : {})));
+
+    const bead = mkEl('circle', {r: edge.auto ? '3' : '4', fill:color, filter:`url(#${glow[edge.color]})`});
+    const anim = mkEl('animateMotion', {dur: edge.dur || '2.4s', repeatCount:'indefinite', begin: (i * 0.35 % 2).toFixed(2) + 's'});
+    const mpath = mkEl('mpath', {});
+    mpath.setAttributeNS('http://www.w3.org/1999/xlink', 'href', '#' + id);
+    mpath.setAttribute('href', '#' + id);
+    anim.appendChild(mpath); bead.appendChild(anim); svg.appendChild(bead);
+
+    if (edge.label) labels.push({text: edge.label, pos: at(c, edge.t ?? 0.5), color: edge.auto ? '#8B8FA8' : edge.color});
+  });
+
+  // Labels go on top of every line so crossings stay readable.
+  labels.forEach(l => {
+    const lw = l.text.length * 6.3 + 14;
+    svg.appendChild(mkEl('rect', {x:l.pos.x - lw/2, y:l.pos.y - 9, width:lw, height:'18', rx:'4', fill:'#0D0F14', stroke:'#21283C', opacity:'0.96'}));
+    svg.appendChild(mkEl('text', {x:l.pos.x, y:l.pos.y + 0.5, 'text-anchor':'middle', 'dominant-baseline':'middle', 'font-size':'10.5', 'font-family':'"SF Mono","Fira Mono",monospace', 'font-weight':'600', fill:l.color}, l.text));
+  });
+
+  nodes.forEach(node => {
+    const g = mkEl('g', {});
+    g.appendChild(mkEl('rect', {x:node.x+2, y:node.y+2, width:node.w, height:node.h, rx:'8', fill:'rgba(0,0,0,0.25)'}));
+    g.appendChild(mkEl('rect', {x:node.x, y:node.y, width:node.w, height:node.h, rx:'8', fill:'#171B24', stroke:'#2A3149'}));
+    g.appendChild(mkEl('rect', {x:node.x, y:node.y, width:node.w, height:'5', rx:'8', fill:node.color}));
+    g.appendChild(mkEl('rect', {x:node.x, y:node.y+2, width:node.w, height:'3', fill:node.color}));
+    let y = node.y + 17;
+    g.appendChild(mkEl('text', {x:node.x+10, y, 'font-size':'9', 'font-family':'Inter,sans-serif', 'font-weight':'700', 'letter-spacing':'0.8', fill:node.color, 'dominant-baseline':'middle'}, node.label.toUpperCase()));
+    y += 16;
+    g.appendChild(mkEl('text', {x:node.x+10, y, 'font-size':'13', 'font-family':'"SF Mono","Fira Mono",monospace', 'font-weight':'600', fill:'#F0F2F8', 'dominant-baseline':'middle'}, node.name));
+    (node.detail || []).forEach(line => {
+      y += 15;
+      g.appendChild(mkEl('text', {x:node.x+10, y, 'font-size':'11', 'font-family':'Inter,sans-serif', fill:'#9CA0B8', 'dominant-baseline':'middle'}, line));
+    });
+    svg.appendChild(g);
+  });
+
+  // Port dots where lines meet boxes.
+  edges.forEach(edge => {
+    [[byId[edge.from], edge.fp, true], [byId[edge.to], edge.tp, false]].forEach(([node, key, out]) => {
+      const p = port(node, key, out);
+      svg.appendChild(mkEl('circle', {cx:p.x, cy:p.y, r:'7', fill:node.color, opacity:'0.12'}));
+      svg.appendChild(mkEl('circle', {cx:p.x, cy:p.y, r:'3.5', fill:node.color, filter:`url(#${glow[node.color]})`}));
+    });
+  });
+}
+
+const PINK = '#F472B6', PURPLE = '#9B72F7', BLUE = '#4F8EF7', GREEN = '#34D399', SLATE = '#94A3C8';
+
+// 1. Exploration
+drawGraph('g-explore', {w:1170, h:330, nodes:[
+  {id:'click', x:16,  y:120, w:190, h:78, label:'Each part · input', name:'InputXRInteraction', color:PINK,
+   detail:['added by InfoHotspot', 'VR ray + trigger · mouse'], ports:{hov:26, clk:56}},
+  {id:'hot',   x:370, y:110, w:200, h:98, label:'Each part · ×5', name:'InfoHotspot', color:PURPLE,
+   detail:['Title: "Nucleus"', 'Description: two sentences', 'Narration: optional clip'], ports:{hov:26, clk:56, name:20, show:50, done:80}},
+  {id:'name',  x:700, y:22,  w:180, h:64, label:'Hover', name:'Name label', color:BLUE, detail:['floats above the part']},
+  {id:'panel', x:700, y:118, w:180, h:64, label:'Text', name:'InfoPanel', color:BLUE, detail:['Show(title, description)']},
+  {id:'track', x:700, y:220, w:190, h:78, label:'Plant Cell', name:'ExplorationTracker', color:PURPLE,
+   detail:['finds hotspots in children'], ports:{count:28, all:56}},
+  {id:'count', x:1010, y:176, w:146, h:64, label:'Progress', name:'TextMeshPro', color:BLUE, detail:['"Explored 3 of 5"']},
+  {id:'ask',   x:1010, y:256, w:146, h:64, label:'Reflection', name:'InfoPanel', color:BLUE, detail:['ShowText(question)']},
+], edges:[
+  {from:'click', fp:'hov', to:'hot', tp:'hov', label:'onHoverEnter / Exit', auto:true, color:PINK},
+  {from:'click', fp:'clk', to:'hot', tp:'clk', label:'onClick → Explain()', auto:true, color:PINK},
+  {from:'hot', fp:'name', to:'name', label:'ShowName()', auto:true, color:PURPLE},
+  {from:'hot', fp:'show', to:'panel', label:'Show()', auto:true, color:PURPLE},
+  {from:'hot', fp:'done', to:'track', label:'onExplored', auto:true, color:PURPLE},
+  {from:'track', fp:'count', to:'count', label:'count', auto:true, color:PURPLE},
+  {from:'track', fp:'all', to:'ask', label:'onAllExplored', color:PURPLE},
+]});
+
+// 2. Assembly
+drawGraph('g-assembly', {w:1260, h:350, nodes:[
+  {id:'part',  x:16,  y:70,  w:180, h:78, label:'Each part · ×3', name:'XRGrabInteractable', color:PINK,
+   detail:['Battery · Switch · Bulb', 'picked up by either hand']},
+  {id:'reset', x:16,  y:262, w:180, h:64, label:'Start Over Button', name:'InputXRInteraction', color:PINK, detail:['click to try again']},
+  {id:'slot',  x:340, y:60,  w:200, h:98, label:'Each slot · ×3', name:'AssemblySlot', color:PURPLE,
+   detail:['Correct Part: Battery', 'Lock When Placed ✓', 'Show Ghost ✓'], ports:{wrong:22, ok:62}},
+  {id:'why',   x:760, y:16,  w:190, h:64, label:'Feedback', name:'InfoPanel', color:BLUE, detail:["ShowText(why it's wrong)"]},
+  {id:'check', x:760, y:150, w:180, h:120, label:'Circuit', name:'AssemblyChecker', color:PURPLE,
+   detail:['finds slots in children', 'In Order: off'], ports:{ok:24, reset:96, count:20, a1:48, no:76, a2:104}},
+  {id:'count', x:1100, y:84,  w:146, h:64, label:'Progress', name:'TextMeshPro', color:BLUE, detail:['"2 of 3 parts placed"']},
+  {id:'light', x:1100, y:170, w:146, h:76, label:'Reward', name:'ActionToggle', color:GREEN, detail:['AllOn() / AllOff()'], ports:{on:24, off:52}},
+  {id:'ask',   x:1100, y:268, w:146, h:64, label:'Prediction', name:'InfoPanel', color:BLUE, detail:['ShowText(question)']},
+], edges:[
+  {from:'part', to:'slot', label:'snaps in (socket)', auto:true, color:PINK},
+  {from:'reset', to:'check', tp:'reset', label:'onClick → ResetAssembly()', color:PINK, t:0.3},
+  {from:'slot', fp:'wrong', to:'why', label:'onWrongPart', color:PURPLE},
+  {from:'slot', fp:'ok', to:'check', tp:'ok', label:'onCorrectPart / Removed', auto:true, color:PURPLE},
+  {from:'check', fp:'count', to:'count', label:'count', auto:true, color:PURPLE},
+  {from:'check', fp:'a1', to:'light', tp:'on', label:'onAssembled', color:PURPLE, t:0.42},
+  {from:'check', fp:'no', to:'light', tp:'off', label:'onNoLongerAssembled', color:GREEN, t:0.55},
+  {from:'check', fp:'a2', to:'ask', label:'onAssembled', color:PURPLE, t:0.6},
+]});
+
+// 3. Lesson Steps
+drawGraph('g-steps', {w:1170, h:350, nodes:[
+  {id:'back',  x:16,  y:20,  w:180, h:64, label:'Back Button', name:'InputXRInteraction', color:PINK, detail:['click to go back']},
+  {id:'next',  x:16,  y:130, w:180, h:64, label:'Next Button', name:'InputXRInteraction', color:PINK, detail:['click to go on']},
+  {id:'cloud', x:16,  y:250, w:180, h:64, label:'Cloud', name:'InputXRInteraction', color:PINK, detail:['the step-3 task']},
+  {id:'steps', x:440, y:104, w:220, h:130, label:'Pattern - Lesson Steps', name:'LessonSteps', color:PURPLE,
+   detail:['6 steps', 'step 3: Needs Completing', 'Panel: Info Panel'], ports:{prev:30, nxt:62, done:104, show:24, text:56, move:86, fin:116}},
+  {id:'objs',  x:880, y:16,  w:220, h:64, label:'Each step', name:'Show During Step', color:SLATE, detail:['SetActive on / off']},
+  {id:'panel', x:880, y:104, w:220, h:64, label:'Text', name:'InfoPanel', color:BLUE, detail:['"Step 3 of 6: Condensation"']},
+  {id:'move',  x:880, y:192, w:220, h:64, label:'Optional', name:'PlayerMover', color:SLATE, detail:['if Move Player To is set']},
+  {id:'fin',   x:880, y:276, w:220, h:64, label:'Finish', name:'InfoPanel', color:BLUE, detail:['ShowText("Lesson complete!")']},
+], edges:[
+  {from:'back',  to:'steps', tp:'prev', label:'onClick → Previous()', color:PINK},
+  {from:'next',  to:'steps', tp:'nxt',  label:'onClick → Next()', color:PINK},
+  {from:'cloud', to:'steps', tp:'done', label:'onClick → CompleteStep()', color:PINK},
+  {from:'steps', fp:'show', to:'objs',  label:'show / hide', auto:true, color:PURPLE},
+  {from:'steps', fp:'text', to:'panel', label:'Show(title, text)', auto:true, color:PURPLE},
+  {from:'steps', fp:'move', to:'move',  label:'MoveTo()', auto:true, color:PURPLE},
+  {from:'steps', fp:'fin',  to:'fin',   label:'onLessonFinished', color:PURPLE},
+]});
+
+// 4. Sorting
+drawGraph('g-sorting', {w:1170, h:296, nodes:[
+  {id:'item',  x:16,  y:120, w:180, h:78, label:'Each object · ×6', name:'XRGrabInteractable', color:PINK,
+   detail:['Leaf, Fish, Rock, Coin…', 'dropped into a bin']},
+  {id:'zone',  x:300, y:104, w:200, h:110, label:'Each bin · Drop Zone', name:'InputXRTriggerZone', color:PURPLE,
+   detail:['Detect: Specific Objects', 'Accepted: its 3 objects'], ports:{placed:24, removed:60, wrong:92}},
+  {id:'score', x:730, y:14,  w:190, h:104, label:'Pattern - Sorting', name:'GameCollectionManager', color:PURPLE,
+   detail:['Show UI ✓', 'Threshold: 6'], ports:{inc:36, dec:80, ui:28, at6:72}},
+  {id:'why',   x:730, y:212, w:190, h:64, label:'Feedback', name:'InfoPanel', color:BLUE, detail:['ShowText(why it\'s wrong)']},
+  {id:'ui',    x:1030, y:6,  w:126, h:64, label:'Score', name:'On screen', color:BLUE, detail:['"3"']},
+  {id:'ask',   x:1030, y:110, w:126, h:64, label:'Reflection', name:'InfoPanel', color:BLUE, detail:['ShowText(…)']},
+], edges:[
+  {from:'item', to:'zone', label:'let go inside', auto:true, color:PINK},
+  {from:'zone', fp:'placed',  to:'score', tp:'inc', label:'onObjectPlaced → Increment(1)', color:PURPLE},
+  {from:'zone', fp:'removed', to:'score', tp:'dec', label:'onObjectRemoved → Decrement(1)', color:PURPLE},
+  {from:'zone', fp:'wrong',   to:'why', label:'onWrongObjectPlaced', color:PURPLE},
+  {from:'score', fp:'ui',  to:'ui',  label:'Show UI', auto:true, color:PURPLE},
+  {from:'score', fp:'at6', to:'ask', label:'onCrossedUp (6)', color:PURPLE},
+]});
+
+// 5. Combine
+drawGraph('g-combine', {w:1170, h:330, nodes:[
+  {id:'exp',  x:16, y:20,  w:200, h:64, label:'Plant Cell', name:'ExplorationTracker', color:PURPLE, detail:['every part explored']},
+  {id:'asm',  x:16, y:130, w:200, h:64, label:'Circuit', name:'AssemblyChecker', color:PURPLE, detail:['all parts placed']},
+  {id:'srt',  x:16, y:252, w:200, h:64, label:'Pattern - Sorting', name:'GameCollectionManager', color:PURPLE, detail:['score reaches 6']},
+  {id:'les',  x:470, y:100, w:230, h:130, label:'Lesson', name:'LessonSteps', color:PURPLE,
+   detail:['1 Key words', '2 Explore · Needs Completing', '3 Build · Needs Completing', '4 Sort · Needs Completing'], ports:{e:24, a:64, s:104, show:30, text:70, msg:104}},
+  {id:'show', x:900, y:30,  w:250, h:64, label:'Each step', name:'Show During Step', color:SLATE, detail:['the pattern\'s root object']},
+  {id:'pan',  x:900, y:130, w:250, h:64, label:'One shared panel', name:'InfoPanel', color:BLUE, detail:['instructions for each step']},
+  {id:'msg',  x:900, y:230, w:250, h:64, label:'Feedback', name:'InfoPanel', color:BLUE, detail:['Completed Message, then Next']},
+], edges:[
+  {from:'exp', to:'les', tp:'e', label:'onAllExplored → CompleteStep()', color:PURPLE, t:0.45},
+  {from:'asm', to:'les', tp:'a', label:'onAssembled → CompleteStep()', color:PURPLE, t:0.45},
+  {from:'srt', to:'les', tp:'s', label:'onCrossedUp → CompleteStepAndContinue()', color:PURPLE, t:0.62},
+  {from:'les', fp:'show', to:'show', label:'show / hide', auto:true, color:PURPLE},
+  {from:'les', fp:'text', to:'pan', label:'Show(title, text)', auto:true, color:PURPLE},
+  {from:'les', fp:'msg', to:'msg', label:'step completed', auto:true, color:PURPLE},
+]});
+
+const btn = document.getElementById('theme-btn');
+const html = document.documentElement;
+btn.addEventListener('click', () => {
+  const isLight = html.getAttribute('data-theme') === 'light';
+  if (isLight) { html.removeAttribute('data-theme'); localStorage.removeItem('theme'); btn.textContent = '☀️'; }
+  else { html.setAttribute('data-theme', 'light'); localStorage.setItem('theme', 'light'); btn.textContent = '🌙'; }
+});
+if (html.getAttribute('data-theme') === 'light') btn.textContent = '🌙';
+</script>
+</body>
+</html>

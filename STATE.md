@@ -18,7 +18,7 @@ drift before.
 The site is hand-authored — there is no pipeline from code to these pages, so nothing
 updates itself.
 
-**`vr.html` documents the VR & Desktop template project, not the package.** Its components
+**`vr.html` and `vr-patterns.html` document the VR & Desktop template project, not the package.** Its components
 (`InputXRTriggerZone`, `InputXRInteraction`, `InputControllerHub`, `PlayerModeSwitcher`, the
 `Desktop*` and `VRCanvas*` scripts) live in `Assets/EGTK_VR` of the `VR_EGTK` project and are
 deliberately **not** in `components.js`, so the catalog still equals the package. If EGTK_VR
