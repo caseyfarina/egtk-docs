@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EGTK — Enemies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>if(localStorage.getItem('theme')==='light')document.documentElement.setAttribute('data-theme','light');</script>
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="index.html" class="topnav-logo">EGTK<span>.</span></a>
+  <div class="topnav-sep"></div>
+  <a href="#setup">Setup</a>
+  <a href="#behavior">Behavior</a>
+  <a href="#damage">Hurting the Player</a>
+  <a href="#animation">Animation</a>
+  <a href="#reference">Reference</a>
+  <a href="#fixes">Fixes</a>
+  <a href="index.html" class="topnav-back">← All Docs</a>
+</nav>
+
+<div class="hero">
+  <div class="breadcrumb"><a href="index.html">EGTK Docs</a><span>/</span>Enemies</div>
+  <div class="hero-pill">Character Controllers</div>
+  <h1 class="hero-title">Enemies</h1>
+  <p class="hero-desc"><code>EnemyControllerCC</code> is an enemy that chases the player, patrols between two points, and goes home when it loses interest. No NavMesh baking and no Rigidbody.</p>
+</div>
+
+<hr class="rule">
+
+<div class="section" id="setup" style="padding-top:60px">
+  <span class="sec-label">Getting started</span>
+  <h2 class="sec-title">A chasing enemy</h2>
+  <p class="sec-desc">Start with the chase. Add patrol and jumping after it works.</p>
+
+  <ul class="steps-list">
+    <li class="step-item">
+      <div class="step-badge">1</div>
+      <div>
+        <div class="step-title">Tag your player</div>
+        <div class="step-body">Select the player and set its Tag to <strong>Player</strong>. The enemy finds its target by tag when the scene starts.</div>
+      </div>
+    </li>
+    <li class="step-item">
+      <div class="step-badge">2</div>
+      <div>
+        <div class="step-title">Add EnemyControllerCC</div>
+        <div class="step-body">Put it on a capsule or on an empty parent of your enemy model. Unity adds the CharacterController it needs.</div>
+      </div>
+    </li>
+    <li class="step-item">
+      <div class="step-badge">3</div>
+      <div>
+        <div class="step-title">Set Ground Layer</div>
+        <div class="step-body">Ground Layer has to include the layer your floor is on. It starts as <strong>Default</strong>, which is where new floor objects go.</div>
+      </div>
+    </li>
+    <li class="step-item">
+      <div class="step-badge">4</div>
+      <div>
+        <div class="step-title">Press Play and walk close</div>
+        <div class="step-body">Inside <strong>Detection Range</strong> (10) the enemy chases. Once you are past <strong>Leash Range</strong> it gives up and walks back to where it started.</div>
+      </div>
+    </li>
+  </ul>
+
+  <div class="callout" style="background:rgba(79,142,247,.05);border-color:rgba(79,142,247,.2)">
+    <div class="callout-icon">👁️</div>
+    <div>
+      <div class="callout-title" style="color:var(--blue)">Select the enemy to see its ranges</div>
+      <div class="callout-body">In the Scene view, yellow is the detection range (red while it sees the player), orange is the leash range, and blue is the stop distance. A cyan cross marks the patrol waypoint.</div>
+    </div>
+  </div>
+
+  <div class="callout" style="background:rgba(251,146,60,.05);border-color:rgba(251,146,60,.2)">
+    <div class="callout-icon">⚠️</div>
+    <div>
+      <div class="callout-title" style="color:var(--orange)">It walks straight at the player</div>
+      <div class="callout-body">The enemy does not find a path around walls or over gaps. Use it in open areas, or let it hop low obstacles with a collision jump.</div>
+    </div>
+  </div>
+</div>
+
+<hr class="rule">
+
+<div class="section" id="behavior" style="padding-top:60px">
+  <span class="sec-label">Configuration</span>
+  <h2 class="sec-title">Chase, patrol and jump</h2>
+  <p class="sec-desc">Each behavior is independent, so you can combine them.</p>
+
+  <div class="recipe-grid">
+    <div class="recipe-card">
+      <div class="recipe-hdr"><div class="recipe-title">Guard</div><div class="recipe-sub">Chases, then goes home</div></div>
+      <div class="recipe-body">
+        <div class="recipe-row"><span class="recipe-key">Detection Range</span><span class="recipe-val">10</span></div>
+        <div class="recipe-row"><span class="recipe-key">Leash Range</span><span class="recipe-val">15</span></div>
+        <div class="recipe-row"><span class="recipe-key">Return To Origin</span><span class="recipe-val">on</span></div>
+      </div>
+    </div>
+    <div class="recipe-card">
+      <div class="recipe-hdr"><div class="recipe-title">Patrol</div><div class="recipe-sub">Walks between two points until it sees the player</div></div>
+      <div class="recipe-body">
+        <div class="recipe-row"><span class="recipe-key">Enable Patrol</span><span class="recipe-val">on</span></div>
+        <div class="recipe-row"><span class="recipe-key">Patrol Waypoint</span><span class="recipe-val">an empty GameObject</span></div>
+        <div class="recipe-row"><span class="recipe-key">Min / Max Patrol Pause</span><span class="recipe-val">0.5 / 2</span></div>
+      </div>
+    </div>
+    <div class="recipe-card">
+      <div class="recipe-hdr"><div class="recipe-title">Hunter</div><div class="recipe-sub">Hard to shake off</div></div>
+      <div class="recipe-body">
+        <div class="recipe-row"><span class="recipe-key">Detection Range</span><span class="recipe-val">15</span></div>
+        <div class="recipe-row"><span class="recipe-key">Leash Range</span><span class="recipe-val">60</span></div>
+        <div class="recipe-row"><span class="recipe-key">Pause When Player Close</span><span class="recipe-val">off</span></div>
+      </div>
+    </div>
+    <div class="recipe-card">
+      <div class="recipe-hdr"><div class="recipe-title">Jumper</div><div class="recipe-sub">Hops over low walls</div></div>
+      <div class="recipe-body">
+        <div class="recipe-row"><span class="recipe-key">Jump Mode</span><span class="recipe-val">CollisionJump</span></div>
+        <div class="recipe-row"><span class="recipe-key">Jump Force</span><span class="recipe-val">15</span></div>
+        <div class="recipe-row"><span class="recipe-key">Jump Cooldown</span><span class="recipe-val">1</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout" style="background:rgba(251,146,60,.05);border-color:rgba(251,146,60,.2)">
+    <div class="callout-icon">📍</div>
+    <div>
+      <div class="callout-title" style="color:var(--orange)">Do not parent the waypoint to the enemy</div>
+      <div class="callout-body">A child moves along with its parent, so the enemy would chase a point it can never reach. Keep the waypoint somewhere else in the Hierarchy.</div>
+    </div>
+  </div>
+
+  <table class="field-table">
+    <thead><tr><th>Jump Mode</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><span class="field-name">NoJumping</span></td><td class="field-desc">Never jumps (default)</td></tr>
+      <tr><td><span class="field-name">RandomJumpDuringChase</span></td><td class="field-desc">Jumps at random times, only while chasing</td></tr>
+      <tr><td><span class="field-name">RandomJumpAlways</span></td><td class="field-desc">Jumps at random times, always</td></tr>
+      <tr><td><span class="field-name">CollisionJump</span></td><td class="field-desc">Jumps when it bumps into something that is not the player</td></tr>
+      <tr><td><span class="field-name">CombinedJump</span></td><td class="field-desc">Random and collision jumps together</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<hr class="rule">
+
+<div class="section" id="damage" style="padding-top:60px">
+  <span class="sec-label">Wiring</span>
+  <h2 class="sec-title">Hurting the player</h2>
+  <p class="sec-desc">The enemy does not deal damage by itself. A trigger zone on it does.</p>
+
+  <ul class="steps-list">
+    <li class="step-item">
+      <div class="step-badge">1</div>
+      <div>
+        <div class="step-title">Add a trigger collider to the enemy</div>
+        <div class="step-body">Use a Sphere or Capsule Collider slightly larger than the body, with <strong>Is Trigger</strong> ticked.</div>
+      </div>
+    </li>
+    <li class="step-item">
+      <div class="step-badge">2</div>
+      <div>
+        <div class="step-title">Add InputTriggerZone</div>
+        <div class="step-body">Leave its tag as <strong>Player</strong>.</div>
+      </div>
+    </li>
+    <li class="step-item">
+      <div class="step-badge">3</div>
+      <div>
+        <div class="step-title">Wire On Trigger Enter Event</div>
+        <div class="step-body">Drag in the object with <code>GameHealthManager</code>, choose <code>TakeDamage</code>, and type the amount.</div>
+      </div>
+    </li>
+  </ul>
+
+  <div class="callout" style="background:rgba(239,68,68,.05);border-color:rgba(239,68,68,.2)">
+    <div class="callout-icon">🧩</div>
+    <div>
+      <div class="callout-title" style="color:var(--red)">Enemy prefabs need wiring in the scene</div>
+      <div class="callout-body">A prefab cannot point at an object that lives in a scene. If your enemy is a prefab, place it in the scene and wire <code>TakeDamage</code> on that copy. An enemy spawned during play will not know about your health manager.</div>
+    </div>
+  </div>
+</div>
+
+<hr class="rule">
+
+<div class="section" id="animation" style="padding-top:60px">
+  <span class="sec-label">Animator</span>
+  <h2 class="sec-title">Animator parameters</h2>
+  <p class="sec-desc">Assign <strong>Enemy Animator</strong>, or assign <strong>Enemy Mesh</strong> and the Animator is found on it. Your Animator Controller should have all of these parameters, spelled exactly like this. Unity logs a warning for each one that is missing.</p>
+
+  <table class="field-table">
+    <thead><tr><th>Parameter</th><th>Type and meaning</th></tr></thead>
+    <tbody>
+      <tr><td><span class="field-name">Speed</span></td><td class="field-desc">Float. Movement speed, for a walk and run blend tree</td></tr>
+      <tr><td><span class="field-name">VerticalVelocity</span></td><td class="field-desc">Float. Positive going up, negative falling</td></tr>
+      <tr><td><span class="field-name">DistanceToPlayer</span></td><td class="field-desc">Float</td></tr>
+      <tr><td><span class="field-name">DistanceToOrigin</span></td><td class="field-desc">Float</td></tr>
+      <tr><td><span class="field-name">DistanceToWaypoint</span></td><td class="field-desc">Float</td></tr>
+      <tr><td><span class="field-name">IsMoving</span></td><td class="field-desc">Bool</td></tr>
+      <tr><td><span class="field-name">IsGrounded</span></td><td class="field-desc">Bool</td></tr>
+      <tr><td><span class="field-name">IsChasing</span></td><td class="field-desc">Bool</td></tr>
+      <tr><td><span class="field-name">IsPatrolling</span></td><td class="field-desc">Bool</td></tr>
+      <tr><td><span class="field-name">IsReturning</span></td><td class="field-desc">Bool</td></tr>
+      <tr><td><span class="field-name">PlayerInRange</span></td><td class="field-desc">Bool</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<hr class="rule">
+
+<div class="section" id="reference" style="padding-top:60px">
+  <span class="sec-label">Inspector reference</span>
+  <h2 class="sec-title">Fields, events and methods</h2>
+  <p class="sec-desc">The settings you will change most.</p>
+
+  <table class="field-table">
+    <thead><tr><th>Field</th><th>Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><span class="field-name">Move Speed</span></td><td class="field-default">8</td><td class="field-desc">Chase speed</td></tr>
+      <tr><td><span class="field-name">Detection Range</span></td><td class="field-default">10</td><td class="field-desc">How close the player must be for a chase to start</td></tr>
+      <tr><td><span class="field-name">Leash Range</span></td><td class="field-default">0</td><td class="field-desc">How far the player must get for the chase to end. 0 means Detection Range + 2</td></tr>
+      <tr><td><span class="field-name">Pause When Player Close</span></td><td class="field-default">on</td><td class="field-desc">Stop at Stop Distance instead of pushing into the player</td></tr>
+      <tr><td><span class="field-name">Stop Distance</span></td><td class="field-default">2</td><td class="field-desc">Where it stops</td></tr>
+      <tr><td><span class="field-name">Return To Origin</span></td><td class="field-default">on</td><td class="field-desc">Walk home after losing the player</td></tr>
+      <tr><td><span class="field-name">Return Speed</span></td><td class="field-default">5</td><td class="field-desc">Speed on the way home</td></tr>
+      <tr><td><span class="field-name">Min / Max Patrol Speed</span></td><td class="field-default">2 / 4</td><td class="field-desc">A random speed in this range, picked once</td></tr>
+      <tr><td><span class="field-name">Min / Max Patrol Pause</span></td><td class="field-default">0.5 / 2</td><td class="field-desc">A random wait at each end of the patrol</td></tr>
+      <tr><td><span class="field-name">Platform Tag</span></td><td class="field-default">movingPlatform</td><td class="field-desc">Tag of moving platforms this enemy can ride</td></tr>
+    </tbody>
+  </table>
+
+  <table class="field-table">
+    <thead><tr><th>Event</th><th>When it fires</th></tr></thead>
+    <tbody>
+      <tr><td><span class="field-name">onPlayerDetected</span></td><td class="field-desc">The player enters Detection Range</td></tr>
+      <tr><td><span class="field-name">onPlayerLost</span></td><td class="field-desc">The player gets past Leash Range</td></tr>
+      <tr><td><span class="field-name">onChaseStart</span></td><td class="field-desc">A chase begins</td></tr>
+      <tr><td><span class="field-name">onReachedPlayer</span></td><td class="field-desc">It gets to Stop Distance</td></tr>
+      <tr><td><span class="field-name">onReturnStart / onReturnComplete</span></td><td class="field-desc">It heads home / arrives home</td></tr>
+      <tr><td><span class="field-name">onReachedWaypoint</span></td><td class="field-desc">It reaches the patrol waypoint</td></tr>
+      <tr><td><span class="field-name">onReachedOriginDuringPatrol</span></td><td class="field-desc">It gets back to the start of its patrol</td></tr>
+      <tr><td><span class="field-name">onJump / onLanding</span></td><td class="field-desc">It jumps / lands</td></tr>
+    </tbody>
+  </table>
+
+  <table class="field-table">
+    <thead><tr><th>Method</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><span class="field-name">PauseChasing() / ResumeChasing()</span></td><td class="field-desc">Freeze the chase during dialogue or a cutscene</td></tr>
+      <tr><td><span class="field-name">ForceReturnToOrigin()</span></td><td class="field-desc">Give up and go home now</td></tr>
+      <tr><td><span class="field-name">ForceStartPatrol()</span></td><td class="field-desc">Start patrolling now</td></tr>
+      <tr><td><span class="field-name">SetPatrolEnabled(bool)</span></td><td class="field-desc">Turn patrol on or off</td></tr>
+      <tr><td><span class="field-name">SetMoveSpeed(float)</span></td><td class="field-desc">Change chase speed, for example to make a harder second phase</td></tr>
+      <tr><td><span class="field-name">SetDetectionRange(float)</span></td><td class="field-desc">Change how far it can see</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<hr class="rule">
+
+<div class="section" id="fixes" style="padding-top:60px">
+  <span class="sec-label">If it does not work</span>
+  <h2 class="sec-title">Fixes</h2>
+  <p class="sec-desc">Check the Console first. The enemy logs a warning when it cannot find a player.</p>
+
+  <table class="field-table">
+    <thead><tr><th>Problem</th><th>Try this</th></tr></thead>
+    <tbody>
+      <tr><td><span class="field-name">Never chases</span></td><td class="field-desc">Check the player has the <strong>Player</strong> tag and walk inside the yellow sphere</td></tr>
+      <tr><td><span class="field-name">Never jumps</span></td><td class="field-desc">Ground Layer must include the floor. Jump Mode must not be NoJumping</td></tr>
+      <tr><td><span class="field-name">Will not patrol</span></td><td class="field-desc">Enable Patrol must be on <em>and</em> Patrol Waypoint assigned</td></tr>
+      <tr><td><span class="field-name">Stops short of the player</span></td><td class="field-desc">That is Stop Distance. Lower it, or turn off Pause When Player Close</td></tr>
+      <tr><td><span class="field-name">Flickers between chasing and returning</span></td><td class="field-desc">Set Leash Range a few units larger than Detection Range</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout" style="background:rgba(79,142,247,.05);border-color:rgba(79,142,247,.2)">
+    <div class="callout-icon">📦</div>
+    <div>
+      <div class="callout-title" style="color:var(--blue)">The Rigidbody version</div>
+      <div class="callout-body"><code>PhysicsEnemyController</code> chases using physics forces, so it can be knocked around by bumpers and force zones. It is under <strong>EGTK, Advanced</strong> in the Add Component menu. Choose it only if you need that.</div>
+    </div>
+  </div>
+</div>
+
+<footer class="page-footer">
+  <span>EGTK Documentation</span>
+  <span><a href="index.html">← Back to all docs</a></span>
+</footer>
+
+<button id="theme-btn" title="Toggle light/dark">☀️</button>
+<script>
+  const btn = document.getElementById('theme-btn');
+  const html = document.documentElement;
+  btn.addEventListener('click', () => {
+    const isLight = html.getAttribute('data-theme') === 'light';
+    if (isLight) { html.removeAttribute('data-theme'); localStorage.removeItem('theme'); btn.textContent = '☀️'; }
+    else { html.setAttribute('data-theme', 'light'); localStorage.setItem('theme', 'light'); btn.textContent = '🌙'; }
+  });
+  if (html.getAttribute('data-theme') === 'light') btn.textContent = '🌙';
+</script>
+</body>
+</html>

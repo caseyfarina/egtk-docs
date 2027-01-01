@@ -124,6 +124,8 @@
   <div class="topnav-sep"></div>
   <a href="#keys">Setting a Key</a>
   <a href="#choose">Which Component</a>
+  <a href="#zones">Zones</a>
+  <a href="#mouse">Mouse</a>
   <a href="#other-keys">Other Keys</a>
   <a href="#players">Player Input</a>
   <a href="#upgrading">Upgrading</a>
@@ -209,6 +211,95 @@
 
 <hr class="rule">
 
+<div class="section" id="zones" style="padding-top:60px">
+  <span class="sec-label">Trigger zones</span>
+  <h2 class="sec-title">Walking in, and pressing E</h2>
+  <p class="sec-desc"><code>InputTriggerZone</code> fires by itself when something walks in. <code>InputInteractionZone</code> waits for the player to press a key.</p>
+
+  <ul class="steps-list">
+    <li class="step-item">
+      <div class="step-badge">1</div>
+      <div>
+        <div class="step-title">Add a collider and tick Is Trigger</div>
+        <div class="step-body">Size it to the area that should react. A Collider 2D works the same way for sprites.</div>
+      </div>
+    </li>
+    <li class="step-item">
+      <div class="step-badge">2</div>
+      <div>
+        <div class="step-title">Add the component</div>
+        <div class="step-body">Check that its tag matches the thing that should set it off. Both start as <strong>Player</strong>.</div>
+      </div>
+    </li>
+    <li class="step-item">
+      <div class="step-badge">3</div>
+      <div>
+        <div class="step-title">Wire the event</div>
+        <div class="step-body"><code>InputTriggerZone</code>: <strong>On Trigger Enter Event</strong> or <strong>On Trigger Exit Event</strong>. <code>InputInteractionZone</code>: <strong>On Interact</strong>.</div>
+      </div>
+    </li>
+  </ul>
+
+  <table class="field-table">
+    <thead><tr><th>Field</th><th>Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><span class="field-name">Enable Stay Event</span></td><td class="field-default">off</td><td class="field-desc">InputTriggerZone. Fire On Trigger Stay Event again and again while something is inside, for poison or healing areas</td></tr>
+      <tr><td><span class="field-name">Stay Interval</span></td><td class="field-default">1</td><td class="field-desc">InputTriggerZone. Seconds between those events</td></tr>
+      <tr><td><span class="field-name">Interaction Mode</span></td><td class="field-default">Proximity</td><td class="field-desc">InputInteractionZone. <strong>Proximity</strong>: stand in the trigger and press the key. <strong>Mouse</strong>: point at the object and click</td></tr>
+      <tr><td><span class="field-name">Interact Action</span></td><td class="field-default">none</td><td class="field-desc">InputInteractionZone. Assign Interact from <code>EGTK_InputSystem_Actions</code> to support E and a gamepad. Left empty, it uses Fallback Input Key (E)</td></tr>
+      <tr><td><span class="field-name">Show Prompt</span></td><td class="field-default">on</td><td class="field-desc">InputInteractionZone. Show a sprite, such as an E key, while interaction is possible. Needs a Prompt Sprite</td></tr>
+      <tr><td><span class="field-name">Prompt Offset</span></td><td class="field-default">0, 2, 0</td><td class="field-desc">InputInteractionZone. Where the sprite floats</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout" style="background:rgba(251,146,60,.05);border-color:rgba(251,146,60,.2)">
+    <div class="callout-icon">🔍</div>
+    <div>
+      <div class="callout-title" style="color:var(--orange)">Nothing happens?</div>
+      <div class="callout-body">Something that moves into the trigger needs the matching tag and a character controller or Rigidbody. The Console warns you if the collider is missing or is not a trigger.</div>
+    </div>
+  </div>
+</div>
+
+<hr class="rule">
+
+<div class="section" id="mouse" style="padding-top:60px">
+  <span class="sec-label">Mouse</span>
+  <h2 class="sec-title">Clicking and hovering</h2>
+  <p class="sec-desc"><code>InputMouseInteraction</code> is for games with a free cursor. <code>InputFPMouseInteraction</code> is the same thing aimed from the center of the screen, for first-person games.</p>
+
+  <table class="field-table">
+    <thead><tr><th>Event</th><th>When it fires</th></tr></thead>
+    <tbody>
+      <tr><td><span class="field-name">onMouseClick</span></td><td class="field-desc">Pressed and released on this object</td></tr>
+      <tr><td><span class="field-name">onMouseDown / onMouseUp</span></td><td class="field-desc">The button goes down / comes up</td></tr>
+      <tr><td><span class="field-name">onMouseEnter / onMouseExit</span></td><td class="field-desc">The cursor moves onto / off the object</td></tr>
+      <tr><td><span class="field-name">onMouseHover</span></td><td class="field-desc">Every frame while the cursor is on it</td></tr>
+    </tbody>
+  </table>
+
+  <table class="field-table">
+    <thead><tr><th>Field</th><th>Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><span class="field-name">Mouse Button</span></td><td class="field-default">0</td><td class="field-desc">0 left, 1 right, 2 middle</td></tr>
+      <tr><td><span class="field-name">Required Modifier</span></td><td class="field-default">None</td><td class="field-desc">A key that must be held for clicks to count</td></tr>
+      <tr><td><span class="field-name">Hover Material</span></td><td class="field-default">none</td><td class="field-desc">Material shown while hovering</td></tr>
+      <tr><td><span class="field-name">Scale On Hover</span></td><td class="field-default">off</td><td class="field-desc">Grow to Hover Scale while hovering</td></tr>
+      <tr><td><span class="field-name">Max Raycast Distance</span></td><td class="field-default">Infinity / 100</td><td class="field-desc">How far away it can be clicked. 100 on the first-person version</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout" style="background:rgba(79,142,247,.05);border-color:rgba(79,142,247,.2)">
+    <div class="callout-icon">📦</div>
+    <div>
+      <div class="callout-title" style="color:var(--blue)">It needs a collider</div>
+      <div class="callout-body">Without a Collider or Collider 2D on the object, there is nothing for the mouse to hit.</div>
+    </div>
+  </div>
+</div>
+
+<hr class="rule">
+
 <div class="section" id="other-keys" style="padding-top:60px">
   <span class="sec-label">Built-in shortcuts</span>
   <h2 class="sec-title">Other keys in the toolkit</h2>
@@ -217,7 +308,7 @@
   <table class="field-table">
     <thead><tr><th>Component</th><th>Default</th><th>What it does</th></tr></thead>
     <tbody>
-      <tr><td><span class="field-name">GameStateManager</span></td><td class="field-default">P</td><td class="field-desc">Pause Input Key pauses and unpauses. Escape quits when Quit On Escape is ticked.</td></tr>
+      <tr><td><span class="field-name">GameStateManager</span></td><td class="field-default">P</td><td class="field-desc">Pause Input Key pauses and unpauses. Escape quits when Quit On Escape is ticked, unless a first-person controller or lockMouseCursorToDisplay uses Escape to free the cursor.</td></tr>
       <tr><td><span class="field-name">GameStoreManager</span></td><td class="field-default">B</td><td class="field-desc">Store Input Key opens and closes the store.</td></tr>
       <tr><td><span class="field-name">InputInteractionZone</span></td><td class="field-default">E</td><td class="field-desc">Fallback Input Key, used when no Interact action is assigned.</td></tr>
       <tr><td><span class="field-name">CharacterControllerFP</span></td><td class="field-default">Escape</td><td class="field-desc">Cursor Toggle Input Key frees and re-locks the mouse cursor.</td></tr>

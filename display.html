@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EGTK — Text & Images on Screen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>if(localStorage.getItem('theme')==='light')document.documentElement.setAttribute('data-theme','light');</script>
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="index.html" class="topnav-logo">EGTK<span>.</span></a>
+  <div class="topnav-sep"></div>
+  <a href="#setup">Setup</a>
+  <a href="#ways">Timed or Manual</a>
+  <a href="#recipes">Recipes</a>
+  <a href="#reference">Reference</a>
+  <a href="#fixes">Fixes</a>
+  <a href="index.html" class="topnav-back">← All Docs</a>
+</nav>
+
+<div class="hero">
+  <div class="breadcrumb"><a href="index.html">EGTK Docs</a><span>/</span>Text & Images on Screen</div>
+  <div class="hero-pill">Actions</div>
+  <h1 class="hero-title">Text & Images on Screen</h1>
+  <p class="hero-desc"><code>ActionDisplayText</code> and <code>ActionDisplayImage</code> put a message or a picture on screen from any event. Each one builds its own Canvas, so there is no UI to set up.</p>
+</div>
+
+<hr class="rule">
+
+<div class="section" id="setup" style="padding-top:60px">
+  <span class="sec-label">Getting started</span>
+  <h2 class="sec-title">Show a message</h2>
+  <p class="sec-desc">The same steps work for an image. Use <strong>Default Image</strong> in place of <strong>Default Text</strong>.</p>
+
+  <ul class="steps-list">
+    <li class="step-item">
+      <div class="step-badge">1</div>
+      <div>
+        <div class="step-title">Add ActionDisplayText</div>
+        <div class="step-body">Put it on any GameObject. An empty one is fine.</div>
+      </div>
+    </li>
+    <li class="step-item">
+      <div class="step-badge">2</div>
+      <div>
+        <div class="step-title">Type your message in Default Text</div>
+        <div class="step-body">Set <strong>Time On Screen</strong> to how long it should stay, in seconds.</div>
+      </div>
+    </li>
+    <li class="step-item">
+      <div class="step-badge">3</div>
+      <div>
+        <div class="step-title">Wire an event to DisplayDefaultTextTimed()</div>
+        <div class="step-body">For example <code>InputTriggerZone</code>, <strong>On Trigger Enter Event</strong>. For an image, call <code>DisplayDefaultImageTimed()</code>.</div>
+      </div>
+    </li>
+  </ul>
+
+  <div class="callout" style="background:rgba(79,142,247,.05);border-color:rgba(79,142,247,.2)">
+    <div class="callout-icon">🖼️</div>
+    <div>
+      <div class="callout-title" style="color:var(--blue)">Images must be sprites</div>
+      <div class="callout-body">Select your picture in the Project window and set <strong>Texture Type</strong> to <strong>Sprite (2D and UI)</strong>, then click Apply. Otherwise it will not go into the slot.</div>
+    </div>
+  </div>
+</div>
+
+<hr class="rule">
+
+<div class="section" id="ways" style="padding-top:60px">
+  <span class="sec-label">Choosing</span>
+  <h2 class="sec-title">Timed or manual</h2>
+  <p class="sec-desc">Names ending in <strong>Timed</strong> hide themselves. The others stay until you hide them.</p>
+
+  <table class="field-table">
+    <thead><tr><th>Method</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><span class="field-name">DisplayDefaultTextTimed()</span></td><td class="field-desc">Shows Default Text, then hides it after Time On Screen</td></tr>
+      <tr><td><span class="field-name">DisplayDefaultText()</span></td><td class="field-desc">Shows Default Text until you call HideText()</td></tr>
+      <tr><td><span class="field-name">DisplayTextTimed(string)</span></td><td class="field-desc">Same as the first, with a message you type into the event</td></tr>
+      <tr><td><span class="field-name">DisplayText(string)</span></td><td class="field-desc">Same as the second, with a message you type into the event</td></tr>
+      <tr><td><span class="field-name">HideText()</span></td><td class="field-desc">Fades the text out</td></tr>
+      <tr><td><span class="field-name">HideTextImmediate()</span></td><td class="field-desc">Removes it at once</td></tr>
+    </tbody>
+  </table>
+
+  <p class="sec-desc">The image versions are <code>DisplayDefaultImageTimed()</code>, <code>DisplayDefaultImage()</code>, <code>DisplayImageTimed(Sprite)</code>, <code>DisplayImage(Sprite)</code>, <code>HideImage()</code> and <code>HideImageImmediate()</code>.</p>
+</div>
+
+<hr class="rule">
+
+<div class="section" id="recipes" style="padding-top:60px">
+  <span class="sec-label">Common patterns</span>
+  <h2 class="sec-title">Recipes</h2>
+  <p class="sec-desc">Positions are in pixels from the center of the screen, so (0, 0) is the middle.</p>
+
+  <div class="recipe-grid">
+    <div class="recipe-card">
+      <div class="recipe-hdr"><div class="recipe-title">Hint while standing in a zone</div><div class="recipe-sub">Appears on enter, goes away on exit</div></div>
+      <div class="recipe-body">
+        <div class="recipe-row"><span class="recipe-key">On Trigger Enter Event</span><span class="recipe-val">DisplayDefaultText()</span></div>
+        <div class="recipe-row"><span class="recipe-key">On Trigger Exit Event</span><span class="recipe-val">HideText()</span></div>
+      </div>
+    </div>
+    <div class="recipe-card">
+      <div class="recipe-hdr"><div class="recipe-title">Typed-out message</div><div class="recipe-sub">One letter at a time</div></div>
+      <div class="recipe-body">
+        <div class="recipe-row"><span class="recipe-key">Use Typewriter</span><span class="recipe-val">on</span></div>
+        <div class="recipe-row"><span class="recipe-key">Characters Per Second</span><span class="recipe-val">20</span></div>
+      </div>
+    </div>
+    <div class="recipe-card">
+      <div class="recipe-hdr"><div class="recipe-title">Achievement popup</div><div class="recipe-sub">An image that pops in</div></div>
+      <div class="recipe-body">
+        <div class="recipe-row"><span class="recipe-key">Use Scaling</span><span class="recipe-val">on</span></div>
+        <div class="recipe-row"><span class="recipe-key">Start Scale</span><span class="recipe-val">0, 0, 0</span></div>
+        <div class="recipe-row"><span class="recipe-key">Time On Screen</span><span class="recipe-val">2</span></div>
+      </div>
+    </div>
+    <div class="recipe-card">
+      <div class="recipe-hdr"><div class="recipe-title">Subtitle</div><div class="recipe-sub">Low on the screen</div></div>
+      <div class="recipe-body">
+        <div class="recipe-row"><span class="recipe-key">Text Position</span><span class="recipe-val">0, -400</span></div>
+        <div class="recipe-row"><span class="recipe-key">Text Alignment</span><span class="recipe-val">Center</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout" style="background:rgba(79,142,247,.05);border-color:rgba(79,142,247,.2)">
+    <div class="callout-icon">💬</div>
+    <div>
+      <div class="callout-title" style="color:var(--blue)">Writing a conversation?</div>
+      <div class="callout-body">Use <a href="dialogue.html">ActionDialogueSequence</a>. It handles several lines, portraits and choices.</div>
+    </div>
+  </div>
+</div>
+
+<hr class="rule">
+
+<div class="section" id="reference" style="padding-top:60px">
+  <span class="sec-label">Inspector reference</span>
+  <h2 class="sec-title">Fields and events</h2>
+  <p class="sec-desc">Both components share the timing and fade settings.</p>
+
+  <table class="field-table">
+    <thead><tr><th>Field</th><th>Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><span class="field-name">Text Position / Image Position</span></td><td class="field-default">0, 0</td><td class="field-desc">Offset from the center of the screen</td></tr>
+      <tr><td><span class="field-name">Text Size</span></td><td class="field-default">800, 200</td><td class="field-desc">Size of the text box</td></tr>
+      <tr><td><span class="field-name">Image Size</span></td><td class="field-default">400, 400</td><td class="field-desc">Size of the picture</td></tr>
+      <tr><td><span class="field-name">Font Size</span></td><td class="field-default">48</td><td class="field-desc">Text only</td></tr>
+      <tr><td><span class="field-name">Time On Screen</span></td><td class="field-default">3</td><td class="field-desc">Seconds a Timed message stays</td></tr>
+      <tr><td><span class="field-name">Use Fading</span></td><td class="field-default">on</td><td class="field-desc">Fade in and out instead of appearing at once</td></tr>
+      <tr><td><span class="field-name">Fade Duration</span></td><td class="field-default">0.5</td><td class="field-desc">Seconds for each fade</td></tr>
+      <tr><td><span class="field-name">Use Typewriter</span></td><td class="field-default">off</td><td class="field-desc">Text only. Reveal one letter at a time</td></tr>
+      <tr><td><span class="field-name">Use Scaling</span></td><td class="field-default">off</td><td class="field-desc">Image only. Grow from Start Scale to Target Scale</td></tr>
+    </tbody>
+  </table>
+
+  <table class="field-table">
+    <thead><tr><th>Event</th><th>When it fires</th></tr></thead>
+    <tbody>
+      <tr><td><span class="field-name">onTextDisplayStart / onImageDisplayStart</span></td><td class="field-desc">It starts to appear</td></tr>
+      <tr><td><span class="field-name">onTextDisplayComplete / onImageDisplayComplete</span></td><td class="field-desc">It has finished and is hidden. Wire the next thing here</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<hr class="rule">
+
+<div class="section" id="fixes" style="padding-top:60px">
+  <span class="sec-label">If it does not work</span>
+  <h2 class="sec-title">Fixes</h2>
+  <p class="sec-desc"></p>
+
+  <table class="field-table">
+    <thead><tr><th>Problem</th><th>Try this</th></tr></thead>
+    <tbody>
+      <tr><td><span class="field-name">Nothing appears</span></td><td class="field-desc">Default Text or Default Image is empty. The Console says so when you call the Default versions</td></tr>
+      <tr><td><span class="field-name">It never goes away</span></td><td class="field-desc">You called a version without <strong>Timed</strong>. Use the Timed one, or wire HideText()</td></tr>
+      <tr><td><span class="field-name">Text is cut off</span></td><td class="field-desc">Make Text Size bigger or Font Size smaller</td></tr>
+      <tr><td><span class="field-name">Two messages overlap</span></td><td class="field-desc">Each component has its own Canvas. Give them different positions, or reuse one component</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<footer class="page-footer">
+  <span>EGTK Documentation</span>
+  <span><a href="index.html">← Back to all docs</a></span>
+</footer>
+
+<button id="theme-btn" title="Toggle light/dark">☀️</button>
+<script>
+  const btn = document.getElementById('theme-btn');
+  const html = document.documentElement;
+  btn.addEventListener('click', () => {
+    const isLight = html.getAttribute('data-theme') === 'light';
+    if (isLight) { html.removeAttribute('data-theme'); localStorage.removeItem('theme'); btn.textContent = '☀️'; }
+    else { html.setAttribute('data-theme', 'light'); localStorage.setItem('theme', 'light'); btn.textContent = '🌙'; }
+  });
+  if (html.getAttribute('data-theme') === 'light') btn.textContent = '🌙';
+</script>
+</body>
+</html>

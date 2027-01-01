@@ -330,6 +330,57 @@
       <span class="card-arrow">↗</span>
     </a>
 
+    <!-- Enemies -->
+    <a href="enemies.html" class="nav-card" style="--card-color: var(--red)">
+      <div class="card-label">Deep Dive</div>
+      <div class="card-title">Enemies</div>
+      <div class="card-desc">An enemy that chases, patrols between two points and goes home. Includes wiring damage, animator parameters and why enemy prefabs need wiring in the scene.</div>
+      <div class="card-tags">
+        <span class="tag">EnemyControllerCC</span>
+        <span class="tag">Patrol</span>
+        <span class="tag">Damage</span>
+      </div>
+      <span class="card-arrow">↗</span>
+    </a>
+
+    <!-- Checkpoints &amp; Teleports -->
+    <a href="respawn.html" class="nav-card" style="--card-color: var(--teal)">
+      <div class="card-label">Deep Dive</div>
+      <div class="card-title">Checkpoints &amp; Teleports</div>
+      <div class="card-desc">Save a spot, bring the player back after they die, and build one-way or two-way portals that do not loop.</div>
+      <div class="card-tags">
+        <span class="tag">ActionRespawnPlayer</span>
+        <span class="tag">Checkpoints</span>
+        <span class="tag">Portals</span>
+      </div>
+      <span class="card-arrow">↗</span>
+    </a>
+
+    <!-- Text &amp; Images on Screen -->
+    <a href="display.html" class="nav-card" style="--card-color: var(--purple)">
+      <div class="card-label">Deep Dive</div>
+      <div class="card-title">Text &amp; Images on Screen</div>
+      <div class="card-desc">Hints, popups and subtitles from any event, with fades and a typewriter effect. No Canvas to set up.</div>
+      <div class="card-tags">
+        <span class="tag">ActionDisplayText</span>
+        <span class="tag">ActionDisplayImage</span>
+      </div>
+      <span class="card-arrow">↗</span>
+    </a>
+
+    <!-- Decal Faces &amp; Stop Motion -->
+    <a href="decals.html" class="nav-card" style="--card-color: var(--orange)">
+      <div class="card-label">Deep Dive</div>
+      <div class="card-title">Decal Faces &amp; Stop Motion</div>
+      <div class="card-desc">Animate a face by swapping drawings on a projector, add blinking, or give one character or the whole game a stop motion cadence.</div>
+      <div class="card-tags">
+        <span class="tag">ActionDecalSequence</span>
+        <span class="tag">ActionBlinkDecal</span>
+        <span class="tag">Stop Motion</span>
+      </div>
+      <span class="card-arrow">↗</span>
+    </a>
+
     <!-- 2D Games -->
     <a href="2d.html" class="nav-card" style="--card-color: var(--red)">
       <div class="card-label">Deep Dive</div>
@@ -376,7 +427,7 @@
     <a href="ui.html" class="nav-card" style="--card-color: var(--green)">
       <div class="card-label">Deep Dive</div>
       <div class="card-title">UI Implementation</div>
-      <div class="card-desc">Two approaches to showing UI — built-in showUI toggle vs GameUIManager wiring. When to use each and how to set them up.</div>
+      <div class="card-desc">Two approaches to showing UI — the built-in Show UI toggle, which new scenes should use, and GameUIManager wiring in older ones.</div>
       <div class="card-tags">
         <span class="tag">showUI</span>
         <span class="tag">GameUIManager</span>
@@ -559,6 +610,7 @@
   <div class="ref-header" style="padding-top:64px">
     <span class="ref-pill">Component Reference</span>
     <h2 class="ref-title">Every component, one line</h2>
+    <p style="font-size:14px;color:var(--text2);margin-top:8px">New here? Begin with the 18 marked <strong>Starter</strong>. They are together under <strong>EGTK, Starter</strong> in the Add Component menu.</p>
   </div>
   <div id="refTables"></div>
 </div>
@@ -594,7 +646,8 @@ TABLES.forEach(cat => {
     r.className = 'ref-row' + (i % 2 === 1 ? ' ref-cat-tinted' : '');
     r.style.setProperty('--cat-tint', cat.tint);
     r.style.setProperty('--name-color', cat.color);
-    r.innerHTML = `<span class="ref-name">${row[0]}</span><span class="ref-desc">${row[1]}</span><span class="ref-use">${row[2]}</span>`;
+    r.id = row[0];
+    r.innerHTML = `<span class="ref-name">${egtkNameCell(row[0])}</span><span class="ref-desc">${egtkDescription(row[0], row[1])}</span><span class="ref-use">${row[2]}</span>`;
     wrap.appendChild(r);
   });
 

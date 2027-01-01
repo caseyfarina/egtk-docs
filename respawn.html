@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EGTK — Checkpoints & Teleports</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>if(localStorage.getItem('theme')==='light')document.documentElement.setAttribute('data-theme','light');</script>
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="index.html" class="topnav-logo">EGTK<span>.</span></a>
+  <div class="topnav-sep"></div>
+  <a href="#checkpoints">Checkpoints</a>
+  <a href="#teleport">Teleports</a>
+  <a href="#reference">Reference</a>
+  <a href="#fixes">Fixes</a>
+  <a href="index.html" class="topnav-back">← All Docs</a>
+</nav>
+
+<div class="hero">
+  <div class="breadcrumb"><a href="index.html">EGTK Docs</a><span>/</span>Checkpoints & Teleports</div>
+  <div class="hero-pill">Actions</div>
+  <h1 class="hero-title">Checkpoints & Teleports</h1>
+  <p class="hero-desc">Moving the player somewhere else: back to a checkpoint after dying, or through a portal. These components also stop the player's momentum so they do not arrive still falling.</p>
+</div>
+
+<hr class="rule">
+
+<div class="section" id="checkpoints" style="padding-top:60px">
+  <span class="sec-label">Respawning</span>
+  <h2 class="sec-title">Checkpoints</h2>
+  <p class="sec-desc">Three components work together. The checkpoint saves, the manager remembers, and the respawn action brings the player back.</p>
+
+  <ul class="steps-list">
+    <li class="step-item">
+      <div class="step-badge">1</div>
+      <div>
+        <div class="step-title">Add GameCheckpointManager</div>
+        <div class="step-body">Put it on an empty GameObject. One per scene. Tag your player <strong>Player</strong>.</div>
+      </div>
+    </li>
+    <li class="step-item">
+      <div class="step-badge">2</div>
+      <div>
+        <div class="step-title">Add InputCheckpointZone along the level</div>
+        <div class="step-body">Each one needs a collider with <strong>Is Trigger</strong> ticked. Walking into it saves that spot.</div>
+      </div>
+    </li>
+    <li class="step-item">
+      <div class="step-badge">3</div>
+      <div>
+        <div class="step-title">Add ActionRespawnPlayer</div>
+        <div class="step-body">Assign a <strong>Fallback Spawn Point</strong> for players who die before the first checkpoint.</div>
+      </div>
+    </li>
+    <li class="step-item">
+      <div class="step-badge">4</div>
+      <div>
+        <div class="step-title">Wire the death event</div>
+        <div class="step-body"><code>GameHealthManager</code>, <strong>On Death</strong>, to <code>ActionRespawnPlayer.RespawnToCheckpoint()</code>.</div>
+      </div>
+    </li>
+  </ul>
+
+  <div class="callout" style="background:rgba(251,146,60,.05);border-color:rgba(251,146,60,.2)">
+    <div class="callout-icon">❤️</div>
+    <div>
+      <div class="callout-title" style="color:var(--orange)">Refill health too</div>
+      <div class="callout-body">Respawning moves the player. It does not heal them unless you ask. Also wire <strong>On Respawn Completed</strong> to <code>GameHealthManager.FullHeal()</code>.</div>
+    </div>
+  </div>
+
+  <div class="callout" style="background:rgba(79,142,247,.05);border-color:rgba(79,142,247,.2)">
+    <div class="callout-icon">✨</div>
+    <div>
+      <div class="callout-title" style="color:var(--blue)">Show that a checkpoint is active</div>
+      <div class="callout-body">On <code>InputCheckpointZone</code>, assign a <strong>Checkpoint Renderer</strong> and an <strong>Activated Material</strong> to change its color when it is used.</div>
+    </div>
+  </div>
+</div>
+
+<hr class="rule">
+
+<div class="section" id="teleport" style="padding-top:60px">
+  <span class="sec-label">Portals</span>
+  <h2 class="sec-title">Teleports</h2>
+  <p class="sec-desc"><code>ActionTeleportToTransform</code> moves the player to any other object in the scene.</p>
+
+  <ul class="steps-list">
+    <li class="step-item">
+      <div class="step-badge">1</div>
+      <div>
+        <div class="step-title">Create the destination</div>
+        <div class="step-body">An empty GameObject where the player should appear. Its blue arrow is the way the player will face.</div>
+      </div>
+    </li>
+    <li class="step-item">
+      <div class="step-badge">2</div>
+      <div>
+        <div class="step-title">Add ActionTeleportToTransform</div>
+        <div class="step-body">Put it on the portal and drag the destination into <strong>Destination</strong>.</div>
+      </div>
+    </li>
+    <li class="step-item">
+      <div class="step-badge">3</div>
+      <div>
+        <div class="step-title">Wire a trigger</div>
+        <div class="step-body">Add an <code>InputTriggerZone</code> to the portal and wire <strong>On Trigger Enter Event</strong> to <code>TeleportPlayer()</code>.</div>
+      </div>
+    </li>
+  </ul>
+
+  <div class="recipe-grid">
+    <div class="recipe-card">
+      <div class="recipe-hdr"><div class="recipe-title">Two-way portal</div><div class="recipe-sub">Each portal sends you to the other</div></div>
+      <div class="recipe-body">
+        <div class="recipe-row"><span class="recipe-key">Portal A, Destination</span><span class="recipe-val">a point at portal B</span></div>
+        <div class="recipe-row"><span class="recipe-key">Portal B, Destination</span><span class="recipe-val">a point at portal A</span></div>
+        <div class="recipe-row"><span class="recipe-key">Immunity Duration</span><span class="recipe-val">0.5 or more</span></div>
+      </div>
+    </div>
+    <div class="recipe-card">
+      <div class="recipe-hdr"><div class="recipe-title">Portal with a flash</div><div class="recipe-sub">Effect first, then move</div></div>
+      <div class="recipe-body">
+        <div class="recipe-row"><span class="recipe-key">Teleport Delay</span><span class="recipe-val">0.3</span></div>
+        <div class="recipe-row"><span class="recipe-key">Departure Effect</span><span class="recipe-val">particle prefab</span></div>
+        <div class="recipe-row"><span class="recipe-key">Arrival Effect</span><span class="recipe-val">particle prefab</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout" style="background:rgba(79,142,247,.05);border-color:rgba(79,142,247,.2)">
+    <div class="callout-icon">🔁</div>
+    <div>
+      <div class="callout-title" style="color:var(--blue)">Why two-way portals do not loop</div>
+      <div class="callout-body">After a teleport the player cannot be teleported again for <strong>Teleport Immunity Duration</strong> seconds, by any portal. If the player still bounces back, raise it, or move the destination out of the other portal's trigger.</div>
+    </div>
+  </div>
+</div>
+
+<hr class="rule">
+
+<div class="section" id="reference" style="padding-top:60px">
+  <span class="sec-label">Inspector reference</span>
+  <h2 class="sec-title">Fields, events and methods</h2>
+  <p class="sec-desc"></p>
+
+  <table class="field-table">
+    <thead><tr><th>Field</th><th>Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><span class="field-name">Destination</span></td><td class="field-default">none</td><td class="field-desc">Where the player goes. Required</td></tr>
+      <tr><td><span class="field-name">Use Destination Rotation</span></td><td class="field-default">on</td><td class="field-desc">Turn the player to face the way the destination faces</td></tr>
+      <tr><td><span class="field-name">Teleport Delay</span></td><td class="field-default">0</td><td class="field-desc">Seconds to wait before moving, so an effect can play</td></tr>
+      <tr><td><span class="field-name">Reset Velocity</span></td><td class="field-default">on</td><td class="field-desc">Stop a Rigidbody player's momentum</td></tr>
+      <tr><td><span class="field-name">Teleport Cooldown</span></td><td class="field-default">0.5</td><td class="field-desc">Seconds before this portal works again</td></tr>
+      <tr><td><span class="field-name">Teleport Immunity Duration</span></td><td class="field-default">0.5</td><td class="field-desc">Seconds before the player can use any portal again</td></tr>
+      <tr><td><span class="field-name">Respawn Delay</span></td><td class="field-default">1</td><td class="field-desc">On ActionRespawnPlayer. Time for a death animation</td></tr>
+      <tr><td><span class="field-name">Restore Full State</span></td><td class="field-default">off</td><td class="field-desc">On ActionRespawnPlayer. Also bring back the saved score and health</td></tr>
+      <tr><td><span class="field-name">One Time Use</span></td><td class="field-default">off</td><td class="field-desc">On InputCheckpointZone. Work once only</td></tr>
+    </tbody>
+  </table>
+
+  <table class="field-table">
+    <thead><tr><th>Event</th><th>When it fires</th></tr></thead>
+    <tbody>
+      <tr><td><span class="field-name">onTeleportStarted</span></td><td class="field-desc">Before the delay</td></tr>
+      <tr><td><span class="field-name">onTeleportCompleted</span></td><td class="field-desc">The player has arrived</td></tr>
+      <tr><td><span class="field-name">onTeleportFailed</span></td><td class="field-desc">No destination, or no player found</td></tr>
+      <tr><td><span class="field-name">onRespawnStarted / onRespawnCompleted</span></td><td class="field-desc">Before / after a respawn</td></tr>
+      <tr><td><span class="field-name">onNoCheckpointAvailable</span></td><td class="field-desc">No checkpoint saved yet</td></tr>
+      <tr><td><span class="field-name">onCheckpointActivated</span></td><td class="field-desc">A checkpoint is used</td></tr>
+    </tbody>
+  </table>
+
+  <table class="field-table">
+    <thead><tr><th>Method</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><span class="field-name">TeleportPlayer()</span></td><td class="field-desc">Uses Teleport Delay</td></tr>
+      <tr><td><span class="field-name">TeleportPlayerImmediate()</span></td><td class="field-desc">Skips the delay</td></tr>
+      <tr><td><span class="field-name">TeleportObject(GameObject)</span></td><td class="field-desc">Moves something other than the player</td></tr>
+      <tr><td><span class="field-name">SetDestination(Transform)</span></td><td class="field-desc">Changes where this portal leads</td></tr>
+      <tr><td><span class="field-name">RespawnToCheckpoint()</span></td><td class="field-desc">On ActionRespawnPlayer</td></tr>
+      <tr><td><span class="field-name">RespawnImmediate()</span></td><td class="field-desc">On ActionRespawnPlayer. Skips the delay</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout" style="background:rgba(79,142,247,.05);border-color:rgba(79,142,247,.2)">
+    <div class="callout-icon">🚪</div>
+    <div>
+      <div class="callout-title" style="color:var(--blue)">Going to another scene?</div>
+      <div class="callout-body">Use <a href="multi-scene.html">GameSceneManager and SpawnPoint</a> instead.</div>
+    </div>
+  </div>
+</div>
+
+<hr class="rule">
+
+<div class="section" id="fixes" style="padding-top:60px">
+  <span class="sec-label">If it does not work</span>
+  <h2 class="sec-title">Fixes</h2>
+  <p class="sec-desc"></p>
+
+  <table class="field-table">
+    <thead><tr><th>Problem</th><th>Try this</th></tr></thead>
+    <tbody>
+      <tr><td><span class="field-name">Nothing happens</span></td><td class="field-desc">Check the Console. Destination may be empty, or no object has the Player tag</td></tr>
+      <tr><td><span class="field-name">Player falls through the floor on arrival</span></td><td class="field-desc">Raise the destination so the player's feet start above the ground</td></tr>
+      <tr><td><span class="field-name">Arrives facing the wrong way</span></td><td class="field-desc">Rotate the destination, or turn off Use Destination Rotation</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<footer class="page-footer">
+  <span>EGTK Documentation</span>
+  <span><a href="index.html">← Back to all docs</a></span>
+</footer>
+
+<button id="theme-btn" title="Toggle light/dark">☀️</button>
+<script>
+  const btn = document.getElementById('theme-btn');
+  const html = document.documentElement;
+  btn.addEventListener('click', () => {
+    const isLight = html.getAttribute('data-theme') === 'light';
+    if (isLight) { html.removeAttribute('data-theme'); localStorage.removeItem('theme'); btn.textContent = '☀️'; }
+    else { html.setAttribute('data-theme', 'light'); localStorage.setItem('theme', 'light'); btn.textContent = '🌙'; }
+  });
+  if (html.getAttribute('data-theme') === 'light') btn.textContent = '🌙';
+</script>
+</body>
+</html>

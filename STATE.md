@@ -2,10 +2,22 @@
 project: egtk-docs
 category: docs
 status: active
-updated: 2026-10-18
+updated: 2027-01-01
 ---
 
 ## Now
+
+**This site is the primary documentation (Casey, 2027-01-01).** The Markdown guides that shipped in
+the package were moved here and deleted. New pages: `enemies.html`, `respawn.html`, `display.html`,
+`decals.html` (they share `docs.css`), plus install and troubleshooting sections in `intro.html`.
+
+**Every `?` button in Unity opens an address on this site.** `EGTK_PAGES` in `components.js` and the
+`[HelpURL]` lines in `gameToolKit` hold the same mapping. A component without a page opens its own
+catalog row, `index.html#ComponentName`. Do not rename a page or section id without changing both.
+
+`EGTK_STARTER` marks the 18 starter components and `EGTK_HIDDEN` the ones no longer in the Add
+Component menu. They match the `[AddComponentMenu]` lines in `gameToolKit`.
+
 
 Caught up with the toolkit as of 2026-10-13. The catalog lists all 75 student-facing
 components, and there are dedicated 2D (`2d.html`) and input (`input.html`) pages.
@@ -41,8 +53,7 @@ is ever merged into the package, move them into the catalog then. Audit `vr.html
 
 ## Next
 
-- Pages still without a deep dive, reachable only through the catalog: decals,
-  stop motion, spawning, puzzles beyond the example, physics bumpers/force zones (3D).
+- Pages still without a deep dive, reachable only through the catalog: spawning, puzzles beyond the example, physics bumpers/force zones (3D).
 - `ActionTeleportToTransform` in 2D is marked ⚠️ untested on `2d.html`; update once tried.
 
 ## Blocked
