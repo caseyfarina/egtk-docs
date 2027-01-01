@@ -621,6 +621,15 @@
     <li><strong>Drag the scene object, not the script file.</strong> Dragging a script from the Project window will not show its functions.</li>
     <li><strong>Prefabs:</strong> a prefab cannot remember an object from a scene. Wire it on the copy in the scene.</li>
   </ol>
+  <div style="max-width:760px;font-size:15px;line-height:1.7;color:var(--text2)">
+    <h3 style="font-size:18px;color:var(--text1);margin-bottom:8px">What makes this happen?</h3>
+    <p>Select any EGTK component in your scene and look for <strong>Called by</strong> at the bottom of its Inspector. It lists every event in the open scenes that calls that component. Click <strong>Select</strong> to jump to the object that sends the event. In Play mode it also shows when each event last fired.</p>
+    <ul style="margin:12px 0 24px 20px;display:flex;flex-direction:column;gap:8px">
+      <li><strong style="color:var(--red)">Red:</strong> no function was chosen, or the function no longer exists.</li>
+      <li><strong style="color:var(--orange)">Orange:</strong> the caller is inactive, disabled or set to Off.</li>
+      <li><strong>Not in the list?</strong> An event with an empty slot cannot appear here. Check the object that sends the event.</li>
+    </ul>
+  </div>
 </div>
 
 <!-- I Want To... Goal Cards -->
