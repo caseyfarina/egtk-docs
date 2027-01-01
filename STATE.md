@@ -19,7 +19,7 @@ catalog row, `index.html#ComponentName`. Do not rename a page or section id with
 Component menu. They match the `[AddComponentMenu]` lines in `gameToolKit`.
 
 
-Caught up with the toolkit as of 2026-10-13. The catalog lists all 75 student-facing
+Caught up with the toolkit as of 2027-01-01. The catalog lists all 72 student-facing
 components, and there are dedicated 2D (`2d.html`) and input (`input.html`) pages.
 
 **The catalog lives in `components.js` only.** `index.html` and `intro.html` both render from

@@ -202,7 +202,7 @@
   <table class="event-table">
     <thead><tr><th>Event</th><th>Parameters</th><th>When it fires</th></tr></thead>
     <tbody>
-      <tr><td><span class="event-name">onHealthChanged</span></td><td class="event-params">int current, int max</td><td class="field-desc">Every time health changes (damage or heal). Wire to a custom GameUIManager display or any value-driven effect.</td></tr>
+      <tr><td><span class="event-name">onHealthChanged</span></td><td class="event-params">int current, int max</td><td class="field-desc">Every time health changes (damage or heal). Wire to any value-driven effect.</td></tr>
       <tr><td><span class="event-name">onDamageReceived</span></td><td class="event-params">—</td><td class="field-desc">Any time damage is taken. Wire to a hurt sound, screen flash, or camera shake.</td></tr>
       <tr><td><span class="event-name">onHealthGained</span></td><td class="event-params">—</td><td class="field-desc">Any time health is restored. Wire to a heal sound or visual effect.</td></tr>
       <tr><td><span class="event-name">onLowHealthReached</span></td><td class="event-params">—</td><td class="field-desc">Fires <em>once</em> when health drops to or below the Low Health Threshold. Wire to a warning music sting or red vignette. Default threshold: 25.</td></tr>
@@ -245,8 +245,8 @@
   <div class="callout" style="background:rgba(79,142,247,.05);border-color:rgba(79,142,247,.2)">
     <div class="callout-icon">💡</div>
     <div>
-      <div class="callout-title" style="color:var(--blue)">Using an external HUD instead?</div>
-      <div class="callout-body">If you have a Canvas already set up, wire <strong>onHealthChanged</strong> to <code>GameUIManager</code>'s value display instead of using Show UI. Don't use both — they'll stack and create duplicate displays. See the <a href="ui.html" style="color:var(--blue)">UI Implementation guide</a> for details.</div>
+      <div class="callout-title" style="color:var(--blue)">Want to restyle the display?</div>
+      <div class="callout-body">See the <a href="ui.html" style="color:var(--blue)">UI Implementation guide</a> for position, size and bar settings.</div>
     </div>
   </div>
 </div>

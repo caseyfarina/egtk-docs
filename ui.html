@@ -269,8 +269,7 @@ function drawGraph(svgId, {nodes, edges, w, h}) {
 <nav class="topnav">
   <a href="index.html" class="topnav-logo">EGTK<span>.</span></a>
   <div class="topnav-sep"></div>
-  <a href="#option-a">Option A — showUI</a>
-  <a href="#option-b">Option B — GameUIManager</a>
+  <a href="#show-ui">Show UI</a>
   <a href="#adhoc">Ad-hoc UI</a>
   <a href="#decision">Which to Use</a>
   <a href="index.html" class="topnav-back">← All Docs</a>
@@ -280,18 +279,17 @@ function drawGraph(svgId, {nodes, edges, w, h}) {
   <div class="breadcrumb"><a href="index.html">EGTK Docs</a><span>/</span>UI Implementation</div>
   <div class="hero-pill">Deep Dive</div>
   <h1 class="hero-title">UI Implementation</h1>
-  <p class="hero-desc">Two approaches to showing score, health, and timer on screen. <strong style="color:var(--text1)">Start with Option A</strong> — enable showUI on each manager and it works immediately, no extra setup. Option B (GameUIManager) is for when you want all your HUD elements to share one consistent look and font.</p>
+  <p class="hero-desc">Each manager can draw its own score, health, timer or inventory on screen. Tick <strong style="color:var(--text1)">Show UI</strong> and press Play. There is nothing to wire.</p>
 </div>
 
 <hr class="rule">
 
-<!-- Option A -->
-<div class="section" id="option-a" style="padding-top:60px">
-  <span class="sec-label">Option A — Start here</span>
+<!-- Show UI -->
+<div class="section" id="show-ui" style="padding-top:60px">
+  <span class="sec-label">Start here</span>
 
   <div class="option-card">
     <div class="option-hdr" style="background:rgba(52,211,153,.04)">
-      <span class="option-badge" style="background:rgba(52,211,153,.12);color:var(--green)">Option A</span>
       <span class="option-title">Enable <code style="font-family:'SF Mono',monospace;font-size:18px;color:var(--green)">showUI</code> on each manager</span>
     </div>
     <div class="option-body">
@@ -315,73 +313,6 @@ function drawGraph(svgId, {nodes, edges, w, h}) {
         <div class="field-item"><div class="field-name" style="color:var(--green)">Label Prefix</div><div class="field-desc">Text before the number ("Health: ", "Score: ")</div></div>
         <div class="field-item"><div class="field-name" style="color:var(--green)">Text Position</div><div class="field-desc">Screen anchor position (top-left origin)</div></div>
         <div class="field-item"><div class="field-name" style="color:var(--green)">Show Bar</div><div class="field-desc">Adds a fill bar. Requires Max Value set.</div></div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<hr class="rule">
-
-<!-- Option B -->
-<div class="section" id="option-b" style="padding-top:60px">
-  <span class="sec-label">Option B — Advanced: unified HUD</span>
-
-  <div class="option-card">
-    <div class="option-hdr" style="background:rgba(79,142,247,.04)">
-      <span class="option-badge" style="background:rgba(79,142,247,.12);color:var(--blue)">Option B</span>
-      <span class="option-title">Wire managers to <code style="font-family:'SF Mono',monospace;font-size:18px;color:var(--blue)">GameUIManager</code></span>
-    </div>
-    <div class="option-body">
-      <p style="font-size:14px;color:var(--text2);margin-bottom:12px;line-height:1.7"><strong style="color:var(--text1)">For existing projects.</strong> GameUIManager still works in scenes that use it, but it is no longer in the Add Component menu. New scenes should use Option A.</p>
-      <p style="font-size:14px;color:var(--text2);margin-bottom:20px;line-height:1.7">Add GameUIManager to any GameObject. It creates a single HUD Canvas with all elements sharing the same font, color, and style. Good when you want a unified look without configuring each manager separately. Less per-element control than Option A — wire each manager's value-changed event to the matching update method.</p>
-      <div class="mini-steps">
-        <div class="mini-step">
-          <div class="mini-badge" style="background:rgba(79,142,247,.12);color:var(--blue)">1</div>
-          <div class="mini-body">Add <strong>GameUIManager</strong> to a manager GameObject. Toggle which slots you need (score, health, timer, inventory).</div>
-        </div>
-        <div class="mini-step">
-          <div class="mini-badge" style="background:rgba(79,142,247,.12);color:var(--blue)">2</div>
-          <div class="mini-body">Enable <strong>Editor Preview</strong> in the Inspector to see the HUD layout before pressing Play. Adjust positions with the offset controls.</div>
-        </div>
-        <div class="mini-step">
-          <div class="mini-badge" style="background:rgba(79,142,247,.12);color:var(--blue)">3</div>
-          <div class="mini-body">Wire each manager to GameUIManager using the event table below. <strong>Leave showUI disabled</strong> on each manager — only one system should run.</div>
-        </div>
-      </div>
-
-      <!-- SVG graph: Option B wiring -->
-      <div class="graph-wrap dot-grid" style="margin-top:24px">
-        <svg id="ui-graph" style="border-radius:12px;overflow:visible;display:block"></svg>
-      </div>
-      <script>
-      drawGraph('ui-graph', {w:900, h:284, nodes:[
-        {id:'health',  x:16,  y:40,  w:198, h:60, label:'Manager',     name:'GameHealthManager',     detail:'onHealthChanged(int,int)', color:'#FB923C',
-         ports:{out:{side:'out',dy:30}, in:{side:'in',dy:30}}},
-        {id:'score',   x:16,  y:120, w:198, h:60, label:'Manager',     name:'GameCollectionManager', detail:'onValueChanged(int)',       color:'#34D399',
-         ports:{out:{side:'out',dy:30}, in:{side:'in',dy:30}}},
-        {id:'timer',   x:16,  y:200, w:198, h:60, label:'Manager',     name:'GameTimerManager',      detail:'onTimerUpdate(float)',      color:'#F59E0B',
-         ports:{out:{side:'out',dy:30}, in:{side:'in',dy:30}}},
-        {id:'hub', x:302, y:40, w:218, h:220, label:'UI Hub', name:'GameUIManager', detail:'creates HUD Canvas', color:'#4F8EF7',
-         ports:{in1:{side:'in',dy:50}, in2:{side:'in',dy:110}, in3:{side:'in',dy:170}, out1:{side:'out',dy:50}, out2:{side:'out',dy:110}, out3:{side:'out',dy:170}}},
-        {id:'hbar',   x:608, y:40,  w:215, h:60, label:'HUD Element', name:'Health Bar + Text',   detail:'animated, color-coded',     color:'#FB923C', ports:{in:{side:'in',dy:30}}},
-        {id:'htext',  x:608, y:120, w:215, h:60, label:'HUD Element', name:'Score Text',          detail:'punch-scale on change',     color:'#34D399', ports:{in:{side:'in',dy:30}}},
-        {id:'htimer', x:608, y:200, w:215, h:60, label:'HUD Element', name:'Timer Text',          detail:'MM:SS format',              color:'#F59E0B', ports:{in:{side:'in',dy:30}}},
-      ], edges:[
-        {from:'health', fromPort:'out',  to:'hub', toPort:'in1',  label:'UpdateHealth(int,int)', color:'#FB923C', delay:'0s',  dur:'2s'},
-        {from:'score',  fromPort:'out',  to:'hub', toPort:'in2',  label:'UpdateScore(int)',      color:'#34D399', delay:'.5s', dur:'2s'},
-        {from:'timer',  fromPort:'out',  to:'hub', toPort:'in3',  label:'UpdateTimer(float)',    color:'#F59E0B', delay:'1s',  dur:'2s'},
-        {from:'hub',    fromPort:'out1', to:'hbar',   toPort:'in', label:'renders health',  color:'#FB923C', delay:'.3s', dur:'2s'},
-        {from:'hub',    fromPort:'out2', to:'htext',  toPort:'in', label:'renders score',   color:'#34D399', delay:'.8s', dur:'2s'},
-        {from:'hub',    fromPort:'out3', to:'htimer', toPort:'in', label:'renders timer',   color:'#F59E0B', delay:'1.3s', dur:'2s'},
-      ]});
-      </script>
-
-      <div class="callout" style="border-color:rgba(239,68,68,.2);background:rgba(239,68,68,.04);margin-top:20px">
-        <div class="callout-icon">⚠️</div>
-        <div>
-          <div class="callout-title" style="color:#EF4444">Don't enable showUI on a manager that's wired to GameUIManager</div>
-          <div class="callout-body">Both will run at the same time and produce overlapping displays. Pick one approach per manager.</div>
-        </div>
       </div>
     </div>
   </div>
@@ -429,16 +360,15 @@ function drawGraph(svgId, {nodes, edges, w, h}) {
 </div>
 
 <div class="page-footer">
-  <span>Both approaches call the same underlying functions — they just get there differently.</span>
+  <span>EGTK — Event Game Toolkit</span>
   <span><a href="index.html">← All Docs</a></span>
 </div>
 
 <script>
 const DECISIONS = [
-  { q: "I just want something on screen fast",                        a: "Option A — enable showUI",                    color: "#34D399" },
-  { q: "I need each element at a different position or size",        a: "Option A — each manager has independent controls", color: "#34D399" },
-  { q: "I want health bar AND separate score text",                  a: "Option A — enable showUI on each manager",     color: "#34D399" },
-  { q: "I want all HUD elements styled the same, wired once",       a: "Option B — GameUIManager",                    color: "#4F8EF7" },
+  { q: "I just want something on screen fast",                        a: "Enable Show UI on the manager",                    color: "#34D399" },
+  { q: "I need each element at a different position or size",        a: "Show UI — each manager has its own position and size", color: "#34D399" },
+  { q: "I want health bar AND separate score text",                  a: "Enable Show UI on each manager",     color: "#34D399" },
   { q: "I need a hint to appear when the player enters an area",    a: "ActionDisplayText → DisplayDefaultText()",    color: "#FB923C" },
   { q: "I want to show an image when something happens",            a: "ActionDisplayImage → DisplayDefaultImage()",  color: "#FB923C" },
 ];

@@ -47,7 +47,6 @@ const EGTK_CATALOG = [
       ['ActionRandomEvent',                'Picks one event from a weighted list',                         'Random loot and varied responses'],
       ['ActionShuffleEvent',               'Cycles events in random order, each once',                     'Shuffle playlists and non-repeating dialogue'],
       ['ActionTriggerAnimatorParameter',   'Sets an Animator parameter',                                   'Trigger animations'],
-      ['ActionPlayCharacterEmoteAnimation','Plays a named animation trigger',                              'Character reactions and emotes'],
       ['ActionAnimateTransform',           'Moves, rotates, or scales using animation curves',             'Custom tweened animations'],
       ['ActionRandomMotion',               'Continuously applies randomized movement',                     'Floating objects and idle wobble'],
       ['ActionEmissionAnimation',          'Animates a material\'s glow (emission) along a curve',         'Pulsing pickups, charging effects, alerts'],
@@ -55,7 +54,6 @@ const EGTK_CATALOG = [
       ['ActionDecalSequence',              'Frame-by-frame material animation on a URP decal',             'Animated decals'],
       ['ActionDecalSequenceLibrary',       'Switches between multiple named decal sequences',              'Characters with multiple animation states'],
       ['ActionBlinkDecal',                 'Automatically blinks a character eye decal',                   'Any character that needs blinking'],
-      ['ActionBlinkDecalOptimized',        'Blinks by swapping textures on one material instead of whole materials', 'Many blinking characters at once'],
     ],
   },
   {
@@ -69,7 +67,6 @@ const EGTK_CATALOG = [
       ['GameStateManager',      'Handles pause and victory screens',                          'Pause menu, win condition'],
       ['GameAudioManager',      'Controls background music and ambient audio',                'Music system, crossfades'],
       ['GameCameraManager',     'Switches between Cinemachine cameras by name',               'Multiple angles, cutscenes'],
-      ['GameUIManager',         'Connects managers to HUD UI elements',                       'HUD wiring'],
       ['GameStoreManager',      'A shop with purchasable items, paid for from a GameCollectionManager', 'Upgrade shops and item vendors'],
       ['GameSceneManager',      'Loads scenes additively with spawn point coordination',      'Multi-level games and hub worlds'],
       ['SpawnPoint',            'Marks where the player appears when a scene loads',          'Level entrances, multiple doors into one scene'],
@@ -140,10 +137,7 @@ const EGTK_STARTER = new Set([
 
 // No longer in the Add Component menu. They still work in scenes that already use them.
 const EGTK_HIDDEN = {
-  GameUIManager:                     'Show UI on each manager',
   ActionPlatformAnimator:            'PhysicsPlatformAnimator',
-  ActionBlinkDecalOptimized:         'ActionBlinkDecal',
-  ActionPlayCharacterEmoteAnimation: 'InputKeyPress with ActionTriggerAnimatorParameter',
 };
 
 // Components covered by a deep-dive page. The ? button in Unity opens the same address
@@ -160,11 +154,11 @@ const EGTK_PAGES = {
   ActionDisplayText: 'display.html', ActionDisplayImage: 'display.html',
   ActionDialogueSequence: 'dialogue.html',
   ActionDecalSequence: 'decals.html#sequence', ActionDecalSequenceLibrary: 'decals.html#library',
-  ActionBlinkDecal: 'decals.html#blink', ActionBlinkDecalOptimized: 'decals.html#blink',
+  ActionBlinkDecal: 'decals.html#blink',
   StopMotionPostProcess: 'decals.html#stop-motion', applicationFPSLimiting: 'decals.html#stop-motion',
   ActionSpawnProjectile: 'examples/projectile.html', PhysicsForceZone: 'examples/physics-push-pull.html',
   GameHealthManager: 'health.html', GameCollectionManager: 'examples/collection.html',
-  GameInventoryManager: 'inventory.html', GameStoreManager: 'store.html', GameUIManager: 'ui.html#option-b',
+  GameInventoryManager: 'inventory.html', GameStoreManager: 'store.html',
   GameSceneManager: 'multi-scene.html', SpawnPoint: 'multi-scene.html',
   GameFlagManager: 'multi-scene.html#flags', GameFlagListener: 'multi-scene.html#flags',
   CharacterControllerCC: 'character-controllers.html#cc-setup', CharacterControllerFP: 'character-controllers.html#fp-setup',
