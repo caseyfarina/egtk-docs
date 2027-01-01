@@ -51,7 +51,7 @@ const EGTK_CATALOG = [
       ['ActionAnimateTransform',           'Moves, rotates, or scales using animation curves',             'Custom tweened animations'],
       ['ActionRandomMotion',               'Continuously applies randomized movement',                     'Floating objects and idle wobble'],
       ['ActionEmissionAnimation',          'Animates a material\'s glow (emission) along a curve',         'Pulsing pickups, charging effects, alerts'],
-      ['ActionPlatformAnimator',           'Moves a platform between waypoints',                           'Doors, elevators, and moving platforms'],
+      ['ActionPlatformAnimator',           'Moves a Rigidbody platform between waypoints',                 'Older scenes'],
       ['ActionDecalSequence',              'Frame-by-frame material animation on a URP decal',             'Animated decals'],
       ['ActionDecalSequenceLibrary',       'Switches between multiple named decal sequences',              'Characters with multiple animation states'],
       ['ActionBlinkDecal',                 'Automatically blinks a character eye decal',                   'Any character that needs blinking'],
@@ -86,7 +86,7 @@ const EGTK_CATALOG = [
       ['CharacterPushRigidBody',     'Lets a CharacterControllerCC player push Rigidbodies',  'Pushable crates and barrels'],
       ['PhysicsBallPlayerController','Physics-based ball controller',                         'Rolling ball games'],
       ['PhysicsCharacterController', 'Rigidbody-based character controller',                  'Physics-heavy platformers'],
-      ['EnemyControllerCC',          'AI enemy that chases the player using NavMesh',         'Basic enemy AI'],
+      ['EnemyControllerCC',          'Enemy that chases, patrols and returns home. No NavMesh needed',         'Basic enemy AI'],
       ['PhysicsEnemyController',     'Rigidbody-based enemy that chases',                     'Physics-based enemy AI'],
     ],
   },
@@ -98,7 +98,7 @@ const EGTK_CATALOG = [
       ['PhysicsForceZone',        'Applies forces to Rigidbodies inside a trigger',            'Wind zones, jump pads, explosion areas'],
       ['PhysicsForceZone2D',      'The same for sprites with a Rigidbody 2D',                  '2D wind, updrafts, conveyor belts'],
       ['PhysicsPlatformAnimator', 'Moves a platform between waypoints, carrying riders',          'Moving platforms the player can stand on'],
-      ['PhysicsPlatformStick',    'Keeps player attached to a moving platform',                'Required companion to PhysicsPlatformAnimator'],
+      ['PhysicsPlatformStick',    'Lets a Rigidbody object ride a moving platform',              'Crates and balls on platforms. Character controllers ride without it'],
       ['PhysicsPlatformStick2D',  'Lets a CharacterController2D ride a moving platform',       'Put it on the 2D character, not the platform'],
     ],
   },
@@ -128,6 +128,75 @@ const EGTK_CATALOG = [
 ];
 
 const EGTK_COMPONENT_COUNT = EGTK_CATALOG.reduce((n, cat) => n + cat.rows.length, 0);
+
+// Where to start. These 18 are in the EGTK > Starter group of the Add Component menu.
+const EGTK_STARTER = new Set([
+  'InputKeyPress', 'InputTriggerZone', 'InputInteractionZone', 'InputMouseInteraction',
+  'ActionPlaySound', 'ActionDisplayText', 'ActionToggle', 'ActionSpawnObject', 'ActionDestroyObject',
+  'ActionAnimateTransform', 'ActionRestartScene',
+  'GameCollectionManager', 'GameHealthManager', 'GameTimerManager', 'GameStateManager',
+  'CharacterControllerCC', 'CharacterControllerFP', 'CharacterController2D',
+]);
+
+// No longer in the Add Component menu. They still work in scenes that already use them.
+const EGTK_HIDDEN = {
+  GameUIManager:                     'Show UI on each manager',
+  ActionPlatformAnimator:            'PhysicsPlatformAnimator',
+  ActionBlinkDecalOptimized:         'ActionBlinkDecal',
+  ActionPlayCharacterEmoteAnimation: 'InputKeyPress with ActionTriggerAnimatorParameter',
+};
+
+// Components covered by a deep-dive page. The ? button in Unity opens the same address
+// ([HelpURL] in the script); a component not listed here opens its own row in the catalog,
+// index.html#ComponentName. Change both together.
+const EGTK_PAGES = {
+  InputKeyPress: 'input.html#keys', InputKeyCountdown: 'input.html#keys',
+  InputActionEvent: 'input.html#choose', InputQuitGame: 'input.html#other-keys',
+  InputTriggerZone: 'input.html#zones', InputInteractionZone: 'input.html#zones',
+  InputMouseInteraction: 'input.html#mouse', InputFPMouseInteraction: 'input.html#mouse',
+  InputCheckpointZone: 'respawn.html#checkpoints', GameCheckpointManager: 'respawn.html#checkpoints',
+  ActionRespawnPlayer: 'respawn.html#checkpoints', ActionTeleportToTransform: 'respawn.html#teleport',
+  ActionPlaySound: 'audio.html', GameAudioManager: 'audio.html',
+  ActionDisplayText: 'display.html', ActionDisplayImage: 'display.html',
+  ActionDialogueSequence: 'dialogue.html',
+  ActionDecalSequence: 'decals.html#sequence', ActionDecalSequenceLibrary: 'decals.html#library',
+  ActionBlinkDecal: 'decals.html#blink', ActionBlinkDecalOptimized: 'decals.html#blink',
+  StopMotionPostProcess: 'decals.html#stop-motion', applicationFPSLimiting: 'decals.html#stop-motion',
+  ActionSpawnProjectile: 'examples/projectile.html', PhysicsForceZone: 'examples/physics-push-pull.html',
+  GameHealthManager: 'health.html', GameCollectionManager: 'examples/collection.html',
+  GameInventoryManager: 'inventory.html', GameStoreManager: 'store.html', GameUIManager: 'ui.html#option-b',
+  GameSceneManager: 'multi-scene.html', SpawnPoint: 'multi-scene.html',
+  GameFlagManager: 'multi-scene.html#flags', GameFlagListener: 'multi-scene.html#flags',
+  CharacterControllerCC: 'character-controllers.html#cc-setup', CharacterControllerFP: 'character-controllers.html#fp-setup',
+  CharacterPushRigidBody: 'character-controllers.html#pushing', PhysicsPlatformAnimator: 'character-controllers.html#platforms',
+  CharacterController2D: '2d.html#player', PhysicsBumper2D: '2d.html#components',
+  PhysicsForceZone2D: '2d.html#components', PhysicsPlatformStick2D: '2d.html#platforms',
+  EnemyControllerCC: 'enemies.html', PhysicsEnemyController: 'enemies.html#fixes',
+  PuzzleSwitch: 'examples/puzzle.html', PuzzleSwitchChecker: 'examples/puzzle.html', PuzzleSequenceChecker: 'examples/puzzle.html',
+};
+
+// The first cell of a catalog row: name, link to its page if it has one, and a Starter badge.
+function egtkNameCell(name) {
+  const page = EGTK_PAGES[name];
+  const label = page ? `<a href="${page}" style="color:inherit">${name}</a>` : name;
+  const badge = EGTK_STARTER.has(name)
+    ? ' <span style="display:inline-block;font:600 9px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:8px;background:rgba(52,211,153,.14);color:#34D399">Starter</span>' : '';
+  return label + badge;
+}
+
+function egtkDescription(name, text) {
+  return EGTK_HIDDEN[name] ? `${text}. <em>Not in the Add Component menu. Use ${EGTK_HIDDEN[name]} instead.</em>` : text;
+}
+
+// Rows are built by script, so the browser has nothing to scroll to when index.html#Name opens.
+function egtkShowLinkedRow() {
+  const row = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (!row || !row.classList.contains('ref-row')) return;
+  document.querySelectorAll('.ref-row').forEach(r => { r.style.outline = r === row ? '2px solid #4F8EF7' : ''; r.style.outlineOffset = '-2px'; });
+  row.scrollIntoView({ block: 'center' });
+}
+window.addEventListener('load', egtkShowLinkedRow);
+window.addEventListener('hashchange', egtkShowLinkedRow);
 
 // Any element with class "egtk-count" shows the live total.
 document.addEventListener('DOMContentLoaded', () => {

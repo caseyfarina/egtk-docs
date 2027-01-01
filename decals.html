@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EGTK — Decal Faces & Stop Motion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>if(localStorage.getItem('theme')==='light')document.documentElement.setAttribute('data-theme','light');</script>
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="index.html" class="topnav-logo">EGTK<span>.</span></a>
+  <div class="topnav-sep"></div>
+  <a href="#projector">Decal Setup</a>
+  <a href="#sequence">Sequences</a>
+  <a href="#library">Expressions</a>
+  <a href="#blink">Blinking</a>
+  <a href="#stop-motion">Stop Motion</a>
+  <a href="#fixes">Fixes</a>
+  <a href="index.html" class="topnav-back">← All Docs</a>
+</nav>
+
+<div class="hero">
+  <div class="breadcrumb"><a href="index.html">EGTK Docs</a><span>/</span>Decal Faces & Stop Motion</div>
+  <div class="hero-pill">Animation</div>
+  <h1 class="hero-title">Decal Faces & Stop Motion</h1>
+  <p class="hero-desc">Two ways to get a hand-made look. Decal components animate a face by swapping drawings projected onto a model, with no rig or blend shapes. Stop motion components hold each pose for a few frames.</p>
+</div>
+
+<hr class="rule">
+
+<div class="section" id="projector" style="padding-top:60px">
+  <span class="sec-label">Before you start</span>
+  <h2 class="sec-title">Setting up a decal</h2>
+  <p class="sec-desc">A decal is a texture projected onto a surface, like a slide projector pointed at a wall.</p>
+
+  <ul class="steps-list">
+    <li class="step-item">
+      <div class="step-badge">1</div>
+      <div>
+        <div class="step-title">Turn on decals in URP</div>
+        <div class="step-body">Select your <strong>Universal Renderer</strong> asset, click <strong>Add Renderer Feature</strong> and choose <strong>Decal</strong>. Do this once per project. Without it, decals are invisible.</div>
+      </div>
+    </li>
+    <li class="step-item">
+      <div class="step-badge">2</div>
+      <div>
+        <div class="step-title">Make one material per drawing</div>
+        <div class="step-body">Create a material and set its shader to <strong>Shader Graphs/Decal</strong>. Put your PNG in <strong>Base Map</strong>. Use a transparent background.</div>
+      </div>
+    </li>
+    <li class="step-item">
+      <div class="step-badge">3</div>
+      <div>
+        <div class="step-title">Add a projector</div>
+        <div class="step-body"><strong>GameObject, Rendering, URP Decal Projector</strong>. Make it a child of the character's head bone so it follows the head.</div>
+      </div>
+    </li>
+    <li class="step-item">
+      <div class="step-badge">4</div>
+      <div>
+        <div class="step-title">Aim it</div>
+        <div class="step-body">Point its blue arrow at the face and set Width, Height and Projection Depth so the box just covers it.</div>
+      </div>
+    </li>
+  </ul>
+</div>
+
+<hr class="rule">
+
+<div class="section" id="sequence" style="padding-top:60px">
+  <span class="sec-label">ActionDecalSequence</span>
+  <h2 class="sec-title">Frame-by-frame animation</h2>
+  <p class="sec-desc">Plays a list of materials on the Decal Projector it sits on.</p>
+
+  <ul class="steps-list">
+    <li class="step-item">
+      <div class="step-badge">1</div>
+      <div>
+        <div class="step-title">Add ActionDecalSequence to the projector</div>
+        <div class="step-body">Add one entry to <strong>Material Frames</strong> per drawing, with a material and a duration in seconds.</div>
+      </div>
+    </li>
+    <li class="step-item">
+      <div class="step-badge">2</div>
+      <div>
+        <div class="step-title">Choose how it plays</div>
+        <div class="step-body">Tick <strong>Play On Start</strong> and <strong>Loop</strong> for a constant animation, or wire an event to <code>Play()</code>.</div>
+      </div>
+    </li>
+  </ul>
+
+  <table class="field-table">
+    <thead><tr><th>Method</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><span class="field-name">Play() / Stop()</span></td><td class="field-desc">Start from the first frame / stop</td></tr>
+      <tr><td><span class="field-name">Pause() / Resume()</span></td><td class="field-desc">Hold on the current frame / continue</td></tr>
+      <tr><td><span class="field-name">JumpToFrame(int)</span></td><td class="field-desc">Show one frame. The first is 0</td></tr>
+      <tr><td><span class="field-name">SetPlaybackSpeed(float)</span></td><td class="field-desc">1 is normal, 2 is twice as fast</td></tr>
+      <tr><td><span class="field-name">SetLoop(bool)</span></td><td class="field-desc">Turn looping on or off</td></tr>
+    </tbody>
+  </table>
+
+  <table class="field-table">
+    <thead><tr><th>Event</th><th>When it fires</th></tr></thead>
+    <tbody>
+      <tr><td><span class="field-name">onSequenceStart</span></td><td class="field-desc">Playback begins</td></tr>
+      <tr><td><span class="field-name">onSequenceComplete</span></td><td class="field-desc">The last frame ends. Does not fire while looping</td></tr>
+      <tr><td><span class="field-name">onFrameChanged</span></td><td class="field-desc">Each new frame. Passes its number</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout" style="background:rgba(79,142,247,.05);border-color:rgba(79,142,247,.2)">
+    <div class="callout-icon">🎬</div>
+    <div>
+      <div class="callout-title" style="color:var(--blue)">Timing</div>
+      <div class="callout-body">At 12 drawings per second each frame lasts 0.083 seconds. At 8 per second, 0.125. Hold the last drawing longer to sell a pose.</div>
+    </div>
+  </div>
+</div>
+
+<hr class="rule">
+
+<div class="section" id="library" style="padding-top:60px">
+  <span class="sec-label">ActionDecalSequenceLibrary</span>
+  <h2 class="sec-title">Switching expressions</h2>
+  <p class="sec-desc">Use this when a character has several animations, such as idle, talk and surprised.</p>
+
+  <ul class="steps-list">
+    <li class="step-item">
+      <div class="step-badge">1</div>
+      <div>
+        <div class="step-title">Add one ActionDecalSequence per expression</div>
+        <div class="step-body">Put them all on the <strong>same object</strong>, so they share one Decal Projector.</div>
+      </div>
+    </li>
+    <li class="step-item">
+      <div class="step-badge">2</div>
+      <div>
+        <div class="step-title">Add ActionDecalSequenceLibrary to that object</div>
+        <div class="step-body">Drag every sequence into <strong>Sequences</strong>. The first one is number 0.</div>
+      </div>
+    </li>
+    <li class="step-item">
+      <div class="step-badge">3</div>
+      <div>
+        <div class="step-title">Wire events to it</div>
+        <div class="step-body"><code>PlaySequence(int)</code> plays by number. For example, wire a damage event to <code>PlaySequence</code> and type 2 for the sad face. <code>PlayNextSequence()</code> and <code>PlayPreviousSequence()</code> step through the list.</div>
+      </div>
+    </li>
+  </ul>
+</div>
+
+<hr class="rule">
+
+<div class="section" id="blink" style="padding-top:60px">
+  <span class="sec-label">ActionBlinkDecal</span>
+  <h2 class="sec-title">Blinking eyes</h2>
+  <p class="sec-desc">Swaps between an open and a closed eye material at slightly random times.</p>
+
+  <table class="field-table">
+    <thead><tr><th>Field</th><th>Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><span class="field-name">Open Eyes Material</span></td><td class="field-default">none</td><td class="field-desc">Shown most of the time</td></tr>
+      <tr><td><span class="field-name">Closed Eyes Material</span></td><td class="field-default">none</td><td class="field-desc">Shown during a blink</td></tr>
+      <tr><td><span class="field-name">Time Between Blinks</span></td><td class="field-default">3</td><td class="field-desc">Average seconds between blinks</td></tr>
+      <tr><td><span class="field-name">Random Percentage</span></td><td class="field-default">0.3</td><td class="field-desc">How much that time varies. 0 is like a clock, 1 is very uneven</td></tr>
+      <tr><td><span class="field-name">Blink Duration</span></td><td class="field-default">0.15</td><td class="field-desc">Seconds the eyes stay closed</td></tr>
+      <tr><td><span class="field-name">Blink On Start</span></td><td class="field-default">on</td><td class="field-desc">Start by itself</td></tr>
+    </tbody>
+  </table>
+
+  <table class="field-table">
+    <thead><tr><th>Method</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><span class="field-name">StartBlinking() / StopBlinking()</span></td><td class="field-desc">Turn automatic blinking on or off</td></tr>
+      <tr><td><span class="field-name">BlinkOnce()</span></td><td class="field-desc">One blink now, for a reaction</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<hr class="rule">
+
+<div class="section" id="stop-motion" style="padding-top:60px">
+  <span class="sec-label">Stop motion look</span>
+  <h2 class="sec-title">Stop motion</h2>
+  <p class="sec-desc">Pick by how much of the game should look choppy.</p>
+
+  <table class="field-table">
+    <thead><tr><th>Component</th><th>Use it for</th></tr></thead>
+    <tbody>
+      <tr><td><span class="field-name">StopMotionPostProcess</span></td><td class="field-desc"><strong>One character.</strong> Its poses snap while everything else stays smooth</td></tr>
+      <tr><td><span class="field-name">applicationFPSLimiting</span></td><td class="field-desc"><strong>The whole game.</strong> Everything runs at a low framerate, controls included</td></tr>
+    </tbody>
+  </table>
+
+  <ul class="steps-list">
+    <li class="step-item">
+      <div class="step-badge">1</div>
+      <div>
+        <div class="step-title">One character: put StopMotionPostProcess next to the Animator</div>
+        <div class="step-body">The Animator should be on a <strong>child</strong> of the object with the character controller. That way the character still glides smoothly and only the pose steps.</div>
+      </div>
+    </li>
+    <li class="step-item">
+      <div class="step-badge">2</div>
+      <div>
+        <div class="step-title">Set Target FPS</div>
+        <div class="step-body">12 is the classic "on twos" look. 8 is chunkier, like a Rankin/Bass special.</div>
+      </div>
+    </li>
+    <li class="step-item">
+      <div class="step-badge">3</div>
+      <div>
+        <div class="step-title">Whole game: put applicationFPSLimiting on any object</div>
+        <div class="step-body">Target FPS starts at 6. Wire <code>SetTargetFPS(int)</code> to an event to change it during play, such as 6 for a cutscene and 60 after.</div>
+      </div>
+    </li>
+  </ul>
+</div>
+
+<hr class="rule">
+
+<div class="section" id="fixes" style="padding-top:60px">
+  <span class="sec-label">If it does not work</span>
+  <h2 class="sec-title">Fixes</h2>
+  <p class="sec-desc"></p>
+
+  <table class="field-table">
+    <thead><tr><th>Problem</th><th>Try this</th></tr></thead>
+    <tbody>
+      <tr><td><span class="field-name">Decal is invisible</span></td><td class="field-desc">Add the Decal renderer feature to the renderer your project is using. Check the projector's blue arrow points at the surface</td></tr>
+      <tr><td><span class="field-name">Decal shows on things behind the character</span></td><td class="field-desc">Lower Projection Depth</td></tr>
+      <tr><td><span class="field-name">A white or gray box around the drawing</span></td><td class="field-desc">The PNG needs transparency, and the material must use the Decal shader</td></tr>
+      <tr><td><span class="field-name">Sequence does not play</span></td><td class="field-desc">Each frame needs a material and a duration above 0. Then tick Play On Start or wire Play()</td></tr>
+      <tr><td><span class="field-name">Decal slides around on the face</span></td><td class="field-desc">Parent the projector to the head bone, not the character root</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<footer class="page-footer">
+  <span>EGTK Documentation</span>
+  <span><a href="index.html">← Back to all docs</a></span>
+</footer>
+
+<button id="theme-btn" title="Toggle light/dark">☀️</button>
+<script>
+  const btn = document.getElementById('theme-btn');
+  const html = document.documentElement;
+  btn.addEventListener('click', () => {
+    const isLight = html.getAttribute('data-theme') === 'light';
+    if (isLight) { html.removeAttribute('data-theme'); localStorage.removeItem('theme'); btn.textContent = '☀️'; }
+    else { html.setAttribute('data-theme', 'light'); localStorage.setItem('theme', 'light'); btn.textContent = '🌙'; }
+  });
+  if (html.getAttribute('data-theme') === 'light') btn.textContent = '🌙';
+</script>
+</body>
+</html>

@@ -332,6 +332,7 @@ function drawGraph(svgId, {nodes, edges, w, h}) {
       <span class="option-title">Wire managers to <code style="font-family:'SF Mono',monospace;font-size:18px;color:var(--blue)">GameUIManager</code></span>
     </div>
     <div class="option-body">
+      <p style="font-size:14px;color:var(--text2);margin-bottom:12px;line-height:1.7"><strong style="color:var(--text1)">For existing projects.</strong> GameUIManager still works in scenes that use it, but it is no longer in the Add Component menu. New scenes should use Option A.</p>
       <p style="font-size:14px;color:var(--text2);margin-bottom:20px;line-height:1.7">Add GameUIManager to any GameObject. It creates a single HUD Canvas with all elements sharing the same font, color, and style. Good when you want a unified look without configuring each manager separately. Less per-element control than Option A — wire each manager's value-changed event to the matching update method.</p>
       <div class="mini-steps">
         <div class="mini-step">

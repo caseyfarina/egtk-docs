@@ -118,6 +118,8 @@
   <a href="#fp-setup">FP Setup</a>
   <a href="#platforms">Platforms</a>
   <a href="#pushing">Pushing</a>
+  <a href="#movement-space">Movement</a>
+  <a href="#animation">Animation</a>
   <a href="#reference">Reference</a>
   <a href="index.html" class="topnav-back">← All Docs</a>
 </nav>
@@ -334,6 +336,87 @@
       <div class="callout-body">These controllers are 3D. For sprites, use <code>CharacterController2D</code>. See <a href="2d.html" style="color:var(--blue)">Making a 2D Game</a>.</div>
     </div>
   </div>
+</div>
+
+<hr class="rule">
+
+<div class="section" id="movement-space" style="padding-top:60px">
+  <span class="sec-label">CharacterControllerCC</span>
+  <h2 class="sec-title">Which way is forward?</h2>
+  <p class="sec-desc"><strong>Movement Space</strong> decides what W means. Match it to your camera.</p>
+
+  <table class="field-table">
+    <thead><tr><th>Movement Space</th><th>Use it for</th></tr></thead>
+    <tbody>
+      <tr><td><span class="field-name">Camera Relative</span></td><td class="field-desc">A camera that follows or orbits the player. W moves away from the camera</td></tr>
+      <tr><td><span class="field-name">World Space</span></td><td class="field-desc">A fixed top-down or side camera. W is always +Z</td></tr>
+      <tr><td><span class="field-name">Transform Relative</span></td><td class="field-desc">A tilted or isometric camera that does not move. Assign a <strong>Movement Reference</strong>, and W follows its blue arrow</td></tr>
+      <tr><td><span class="field-name">Tank Controls</span></td><td class="field-desc">Left and right turn the character, W walks where it faces. Set <strong>Tank Turn Speed</strong> (180 degrees per second)</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<hr class="rule">
+
+<div class="section" id="animation" style="padding-top:60px">
+  <span class="sec-label">Animator</span>
+  <h2 class="sec-title">Animator parameters</h2>
+  <p class="sec-desc">Assign <strong>Character Animator</strong>, then add any of these to your Animator Controller. Spelling and capitals must match. You only need the ones you use.</p>
+
+  <table class="field-table">
+    <thead><tr><th>Parameter</th><th>Type</th><th>Use it for</th></tr></thead>
+    <tbody>
+      <tr><td><span class="field-name">Speed</span></td><td class="field-desc">Float</td><td class="field-desc">Idle, walk and run blend tree. It is in units per second, so set blend thresholds to match Move Speed</td></tr>
+      <tr><td><span class="field-name">Grounded</span></td><td class="field-desc">Bool</td><td class="field-desc">Going in and out of the air state</td></tr>
+      <tr><td><span class="field-name">VerticalVelocity</span></td><td class="field-desc">Float</td><td class="field-desc">Above 0 rising, below 0 falling</td></tr>
+      <tr><td><span class="field-name">IsWalking</span></td><td class="field-desc">Bool</td><td class="field-desc">Moving on the ground, if you do not use a blend tree</td></tr>
+      <tr><td><span class="field-name">IsDodging</span></td><td class="field-desc">Bool</td><td class="field-desc">Dodge animation</td></tr>
+      <tr><td><span class="field-name">IsSprinting</span></td><td class="field-desc">Bool</td><td class="field-desc">CharacterControllerFP only</td></tr>
+      <tr><td><span class="field-name">IdleTime</span></td><td class="field-desc">Float</td><td class="field-desc">CharacterControllerCC only. Seconds standing still. Set <strong>Idle Time Before Emote</strong> above 0 to turn it on, then start an idle animation when it gets large</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout" style="background:rgba(79,142,247,.05);border-color:rgba(79,142,247,.2)">
+    <div class="callout-icon">👋</div>
+    <div>
+      <div class="callout-title" style="color:var(--blue)">Playing a wave or an emote</div>
+      <div class="callout-body">Add a Trigger parameter to your Animator Controller. Then wire <code>InputKeyPress</code> to <code>ActionTriggerAnimatorParameter</code>.</div>
+    </div>
+  </div>
+</div>
+
+<hr class="rule">
+
+<div class="section" id="events" style="padding-top:60px">
+  <span class="sec-label">Wiring</span>
+  <h2 class="sec-title">Events and methods</h2>
+  <p class="sec-desc">Use the events for sounds and effects. Call the methods from store items, power-ups and trigger zones.</p>
+
+  <table class="field-table">
+    <thead><tr><th>Event</th><th>When it fires</th></tr></thead>
+    <tbody>
+      <tr><td><span class="field-name">onJump / onLanding</span></td><td class="field-desc">Jump and landing sounds, dust</td></tr>
+      <tr><td><span class="field-name">onStartMoving / onStopMoving</span></td><td class="field-desc">Footstep loop on and off</td></tr>
+      <tr><td><span class="field-name">onDodge / onDodgeCooldownReady</span></td><td class="field-desc">A dodge starts / can be used again</td></tr>
+      <tr><td><span class="field-name">onSteepSlope</span></td><td class="field-desc">Standing on a slope too steep to climb</td></tr>
+      <tr><td><span class="field-name">onTeleport</span></td><td class="field-desc">Moved by a teleport or checkpoint</td></tr>
+      <tr><td><span class="field-name">onCursorLockChanged</span></td><td class="field-desc">First-person only. The cursor was locked or freed</td></tr>
+    </tbody>
+  </table>
+
+  <table class="field-table">
+    <thead><tr><th>Method</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><span class="field-name">SetMoveSpeed(float)</span></td><td class="field-desc">Speed boost or mud</td></tr>
+      <tr><td><span class="field-name">SetJumpHeight(float)</span></td><td class="field-desc">Jump power-up</td></tr>
+      <tr><td><span class="field-name">SetGravity(float)</span></td><td class="field-desc">Low gravity. Keep it negative</td></tr>
+      <tr><td><span class="field-name">SetDodgeDistance(float)</span></td><td class="field-desc">Longer dash</td></tr>
+      <tr><td><span class="field-name">SetMouseSensitivity(float)</span></td><td class="field-desc">First-person only. Wire it to a settings slider</td></tr>
+      <tr><td><span class="field-name">SetInvertY(bool)</span></td><td class="field-desc">First-person only</td></tr>
+      <tr><td><span class="field-name">LockCursor() / UnlockCursor()</span></td><td class="field-desc">First-person only. Use when you open and close your own menus</td></tr>
+      <tr><td><span class="field-name">SetInputEnabled(bool)</span></td><td class="field-desc">First-person only. Freeze the player during a cutscene</td></tr>
+    </tbody>
+  </table>
 </div>
 
 <hr class="rule">
