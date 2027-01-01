@@ -321,7 +321,7 @@ function drawGraph(svgId, {nodes, edges, w, h}) {
      ports:{in:{side:'in',dy:34}, out1:{side:'out',dy:20}, out2:{side:'out',dy:48}}},
     {id:'disable', x:455, y:216, w:200, h:56, label:'Action',   name:'Collectible.SetActive(false)', detail:'hides the coin', color:'#5E6280',
      ports:{in:{side:'in',dy:28}}},
-    {id:'ui',      x:715, y:48,  w:205, h:56, label:'Display',  name:'GameUIManager',        detail:'UpdateScore(int)',        color:'#4F8EF7',
+    {id:'ui',      x:715, y:48,  w:205, h:56, label:'Action',   name:'ActionPlaySound',      detail:'Play()',                  color:'#4F8EF7',
      ports:{in:{side:'in',dy:28}}},
     {id:'victory', x:715, y:182, w:205, h:56, label:'State',    name:'GameStateManager',     detail:'Victory()',               color:'#94A3C8',
      ports:{in:{side:'in',dy:28}}},
@@ -379,39 +379,18 @@ function drawGraph(svgId, {nodes, edges, w, h}) {
 
 <div class="section" id="ui" style="padding-top:60px">
   <span class="sec-label">Displaying the Value</span>
-  <h2 class="sec-title">Two ways to show score on screen</h2>
-  <p class="sec-desc">Use one or the other — not both on the same manager at once.</p>
+  <h2 class="sec-title">Show the score on screen</h2>
+  <p class="sec-desc">The manager draws its own counter. Nothing needs wiring.</p>
 
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:32px">
+  <div style="max-width:640px;margin-bottom:32px">
     <div style="background:var(--surface);border:1px solid var(--rule);border-radius:12px;overflow:hidden">
       <div style="padding:14px 20px;border-bottom:1px solid var(--rule);background:rgba(52,211,153,.05)">
-        <span style="font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--green)">Option A — Zero setup</span>
+        <span style="font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--green)">Zero setup</span>
         <div style="font-size:15px;font-weight:700;color:var(--text1);margin-top:4px">Enable Show UI</div>
       </div>
       <div style="padding:16px 20px;font-size:13px;color:var(--text2);line-height:1.7">
         Check <strong style="color:var(--text1)">Show UI</strong> on GameCollectionManager. A Canvas and text label are created automatically at runtime. Set <strong style="color:var(--text1)">Label Prefix</strong> for the text, <strong style="color:var(--text1)">Text Position</strong> to place it. Enable <strong style="color:var(--text1)">Show Bar</strong> + set <strong style="color:var(--text1)">Max Value</strong> to also get a progress bar.
-        <br><br>
-        <strong style="color:var(--green)">Best for:</strong> Prototyping, quick setup, when you don't need custom styling.
       </div>
-    </div>
-    <div style="background:var(--surface);border:1px solid var(--rule);border-radius:12px;overflow:hidden">
-      <div style="padding:14px 20px;border-bottom:1px solid var(--rule);background:rgba(79,142,247,.05)">
-        <span style="font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--blue)">Option B — Full control</span>
-        <div style="font-size:15px;font-weight:700;color:var(--text1);margin-top:4px">Wire to GameUIManager</div>
-      </div>
-      <div style="padding:16px 20px;font-size:13px;color:var(--text2);line-height:1.7">
-        Add <strong style="color:var(--text1)">GameUIManager</strong> to a manager object. Wire <code style="font-family:'SF Mono',monospace;font-size:12px;background:rgba(255,255,255,.07);padding:1px 5px;border-radius:3px">GameCollectionManager.onValueChanged → GameUIManager.UpdateScore(int)</code>. GameUIManager creates its own styled Canvas with score, health, timer, and inventory slots.
-        <br><br>
-        <strong style="color:var(--blue)">Best for:</strong> When you want a consistent HUD across all managers.
-      </div>
-    </div>
-  </div>
-
-  <div class="callout" style="border-color:rgba(239,68,68,.2);background:rgba(239,68,68,.04)">
-    <div class="callout-icon">⚠️</div>
-    <div>
-      <div class="callout-title" style="color:#EF4444">Don't enable Show UI and wire GameUIManager on the same manager</div>
-      <div class="callout-body">Both will run simultaneously and create overlapping displays. Choose one approach per manager and stick with it.</div>
     </div>
   </div>
 
@@ -420,7 +399,7 @@ function drawGraph(svgId, {nodes, edges, w, h}) {
     <thead><tr><th>Field</th><th>What it does</th><th>Notes</th></tr></thead>
     <tbody>
       <tr><td class="field-name">Label Prefix</td><td class="field-desc">Text before the number (e.g. "Coins: ")</td><td style="font-size:12px;color:var(--text3)">Include trailing space</td></tr>
-      <tr><td class="field-name">Show UI</td><td class="field-desc">Creates a Canvas text display automatically</td><td style="font-size:12px;color:var(--text3)">Disable if using GameUIManager</td></tr>
+      <tr><td class="field-name">Show UI</td><td class="field-desc">Creates a Canvas text display automatically</td><td style="font-size:12px;color:var(--text3)">Off by default</td></tr>
       <tr><td class="field-name">Text Position</td><td class="field-desc">Screen position of the text (top-left origin)</td><td style="font-size:12px;color:var(--text3)">Use editor preview to position</td></tr>
       <tr><td class="field-name">Show Bar</td><td class="field-desc">Adds a progress bar below the text</td><td style="font-size:12px;color:var(--text3)">Requires Max Value &gt; 0</td></tr>
       <tr><td class="field-name">Max Value</td><td class="field-desc">Cap on the value; bar fills to this</td><td style="font-size:12px;color:var(--text3)">0 = no cap, bar disabled</td></tr>
