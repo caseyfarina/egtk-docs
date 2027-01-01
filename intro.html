@@ -514,16 +514,19 @@
 
 <!-- Install -->
 <div class="section" id="install">
-  <span class="sec-pill" style="background:rgba(52,211,153,.1);color:var(--green)">Install</span>
-  <h2 class="sec-title">Add EGTK to a project</h2>
-  <p class="sec-desc">Start with a Unity 6 project made from a <strong>Universal 3D</strong> or <strong>Universal 2D</strong> template. Install DOTween first. EGTK uses it for animation and does not include it.</p>
-  <ol style="margin:24px 0 24px 20px;display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:1.7;color:var(--text2);max-width:760px">
-    <li>Get the free <strong>DOTween (HOTween v2)</strong> from the <a href="https://assetstore.unity.com/packages/tools/animation/dotween-hotween-v2-27676" style="color:var(--blue)">Unity Asset Store</a>. Then import it from <strong>Window, Package Manager, My Assets</strong>.</li>
-    <li>If the DOTween setup panel opens, click <strong>Setup DOTween</strong>, then <strong>Apply</strong>.</li>
-    <li>In Package Manager click <strong>+</strong>, then <strong>Add package from git URL</strong>, and paste <code style="font-family:'SF Mono',monospace;font-size:.9em;color:var(--text1);overflow-wrap:anywhere">https://github.com/caseyfarina/eventGameToolKit.git</code>.</li>
-    <li>Select any object and click <strong>Add Component</strong>. The toolkit is under <strong>EGTK</strong>. Begin with the <strong>Starter</strong> group.</li>
-  </ol>
-  <p class="sec-desc">If the Console shows errors that mention <strong>DG</strong> or <strong>DOTween</strong>, DOTween is missing from the project.</p>
+  <span class="sec-pill" style="background:rgba(52,211,153,.1);color:var(--green)">Get Started</span>
+  <h2 class="sec-title">Open your class project</h2>
+  <p class="sec-desc">The Unity project you get in class already has EGTK and everything it needs. There is nothing to install. Select any object, click <strong>Add Component</strong>, and open <strong>EGTK</strong>. Begin with the <strong>Starter</strong> group.</p>
+  <details style="margin-top:24px;max-width:760px;font-size:15px;line-height:1.7;color:var(--text2)">
+    <summary style="cursor:pointer;color:var(--text1);font-weight:600">Adding EGTK to a different project</summary>
+    <p style="margin-top:12px">Only for a project that does not have EGTK yet. Use Unity 6 and a <strong>Universal 3D</strong> or <strong>Universal 2D</strong> template. EGTK needs DOTween, which the package does not include.</p>
+    <ol style="margin:16px 0 16px 20px;display:flex;flex-direction:column;gap:12px">
+      <li>Get the free <strong>DOTween (HOTween v2)</strong> from the <a href="https://assetstore.unity.com/packages/tools/animation/dotween-hotween-v2-27676" style="color:var(--blue)">Unity Asset Store</a>. Then import it from <strong>Window, Package Manager, My Assets</strong>.</li>
+      <li>If the DOTween setup panel opens, click <strong>Setup DOTween</strong>, then <strong>Apply</strong>.</li>
+      <li>In Package Manager click <strong>+</strong>, then <strong>Add package from git URL</strong>, and paste <code style="font-family:'SF Mono',monospace;font-size:.9em;color:var(--text1);overflow-wrap:anywhere">https://github.com/caseyfarina/eventGameToolKit.git</code>.</li>
+    </ol>
+    <p>Console errors that mention <strong>DG</strong> or <strong>DOTween</strong> mean DOTween is missing.</p>
+  </details>
 </div>
 
 <!-- First Principle -->
@@ -633,7 +636,7 @@
 <div class="section" id="example-scenes">
   <span class="sec-pill" style="background:rgba(155,114,247,.1);color:var(--purple)">Example Scenes</span>
   <h2 class="sec-title">See it working first</h2>
-  <p class="sec-desc">In the Project window open <strong>Packages, Event Game Toolkit, ExampleScenes</strong>. Unity cannot open a scene inside an installed package, so select the scene, press <strong>Ctrl+C</strong>, click your own <strong>Assets</strong> folder, press <strong>Ctrl+V</strong>, and open the copy. On a Mac use Cmd.</p>
+  <p class="sec-desc">In the Project window open <strong>Assets, eventGameToolKit, ExampleScenes</strong>. Before you change a scene, select it, press <strong>Ctrl+D</strong> to duplicate it, and drag the copy into <strong>_STUDENT_WORK</strong>. On a Mac use Cmd. If EGTK is under <strong>Packages</strong> instead, copy the scene into your <strong>Assets</strong> folder first, because Unity cannot open it there.</p>
   <table style="width:100%;max-width:900px;margin-top:24px;border-collapse:collapse;font-size:14px;line-height:1.6;color:var(--text2)">
     <tr><td style="padding:9px 16px 9px 0;border-bottom:1px solid var(--rule);overflow-wrap:anywhere"><code style="font-family:'SF Mono',monospace;font-size:.9em;color:var(--text1);overflow-wrap:anywhere">collectionExample</code></td><td style="padding:9px 0;border-bottom:1px solid var(--rule)">3D. Collect items toward a goal, with a counter and a dialogue</td></tr>
     <tr><td style="padding:9px 16px 9px 0;border-bottom:1px solid var(--rule);overflow-wrap:anywhere"><code style="font-family:'SF Mono',monospace;font-size:.9em;color:var(--text1);overflow-wrap:anywhere">enemyPatrolExample</code></td><td style="padding:9px 0;border-bottom:1px solid var(--rule)">3D. Patrolling enemies that hurt the player, with projectiles to fight back</td></tr>
